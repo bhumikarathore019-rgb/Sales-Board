@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RA Sales Board – Login &amp; Leads Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<style>
+:root{
+  --bg:#eef2f7;--card:#fff;--tx:#14202e;--mut:#64748b;--bd:#cbd5e1;--bd-soft:#e2e8f0;
+  --ac:#0f766e;--ac-h:#0d635c;--up:#16a34a;--dn:#dc2626;--warn:#b45309;--warn-bg:#fef3c7;--warn-bd:#fcd34d;
+  --in:#f8fafc;--err-bg:#fee2e2;--err-bd:#fca5a5;--ok-bg:#dcfce7;--ok-bd:#86efac;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220;--card:#141d2e;--tx:#e6edf7;--mut:#94a3b8;--bd:#334155;--bd-soft:#24324a;
+    --ac:#2dd4bf;--ac-h:#14b8a6;--up:#4ade80;--dn:#f87171;--warn:#fcd34d;--warn-bg:#422006;--warn-bd:#92400e;
+    --in:#0f1828;--err-bg:#450a0a;--err-bd:#991b1b;--ok-bg:#052e16;--ok-bd:#166534;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220;--card:#141d2e;--tx:#e6edf7;--mut:#94a3b8;--bd:#334155;--bd-soft:#24324a;
+  --ac:#2dd4bf;--ac-h:#14b8a6;--up:#4ade80;--dn:#f87171;--warn:#fcd34d;--warn-bg:#422006;--warn-bd:#92400e;
+  --in:#0f1828;--err-bg:#450a0a;--err-bd:#991b1b;--ok-bg:#052e16;--ok-bd:#166534;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100svh}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
+
+/* Focus visibility */
+:is(button,input,select,a):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+/* Auth Screen */
+.auth-shell{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+  background:linear-gradient(135deg,#0b2447 0%,#0f4c5c 55%,#0f766e 100%);
+}
+.auth-card{
+  width:100%;
+  max-width:440px;
+  background:var(--card);
+  color:var(--tx);
+  border:1px solid var(--bd-soft);
+  border-radius:18px;
+  padding:28px 24px;
+  box-shadow:0 20px 50px rgba(4,12,28,.35);
+}
+.auth-brand{text-align:center;margin-bottom:20px}
+.auth-brand h1{font-size:1.5rem;margin:0}
+.auth-brand p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
+.auth-switch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  padding:5px;
+  background:var(--in);
+  border:1px solid var(--bd-soft);
+  border-radius:12px;
+  margin-bottom:18px;
+}
+.auth-switch button{
+  min-height:42px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--mut);
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+.auth-switch button[aria-selected="true"]{
+  background:var(--card);
+  color:var(--tx);
+  box-shadow:0 2px 6px rgba(15,35,70,.12);
+}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-form h2{font-size:1.15rem;margin:0 0 2px}
+.auth-form h2:focus{outline:none}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.875rem;font-weight:600;color:var(--tx)}
+.field input{
+  font:inherit;
+  font-size:max(1rem,1em);
+  min-height:48px;
+  padding:10px 12px;
+  color:var(--tx);
+  background:var(--in);
+  border:1.5px solid var(--bd);
+  border-radius:10px;
+  width:100%;
+}
+.field input:user-invalid{border-color:var(--dn)}
+.hint{font-size:.8rem;color:var(--mut)}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-inline-end:50px}
+.pw-toggle{
+  position:absolute;
+  inset-inline-end:4px;
+  width:40px;
+  height:40px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--mut);
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.pw-toggle:hover{color:var(--tx);background:rgba(100,116,139,.12)}
+.pw-toggle .icon-eye-off{display:none}
+.pw-toggle[aria-pressed="true"] .icon-eye{display:none}
+.pw-toggle[aria-pressed="true"] .icon-eye-off{display:block}
+
+.btn-primary{
+  min-height:48px;
+  border:0;
+  border-radius:10px;
+  padding:10px 16px;
+  background:linear-gradient(135deg,#0f766e,#16a34a);
+  color:#fff;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn-primary:hover:not(:disabled){filter:brightness(1.06)}
+.btn-primary:disabled{opacity:.65;cursor:wait}
+.link-btn{
+  background:transparent;
+  border:0;
+  color:var(--ac);
+  font:inherit;
+  font-size:.875rem;
+  font-weight:600;
+  cursor:pointer;
+  padding:6px 4px;
+  text-decoration:underline;
+  align-self:flex-start;
+}
+.alert{
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:.875rem;
+  border:1px solid var(--bd-soft);
+  margin-bottom:14px;
+}
+.alert.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.alert.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--dn)}
+.alert.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--up)}
+.privacy-foot{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--bd-soft);
+  font-size:.8rem;
+  color:var(--mut);
+  text-align:center;
+}
+.loading-card{
+  text-align:center;
+  padding:32px 24px;
+}
+
+/* App Shell */
+.hero{background:linear-gradient(135deg,#0b2447 0%,#0f4c5c 55%,#0f766e 100%);color:#fff;padding:22px 16px 56px}
+.hi{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.hero h1{font-size:1.4rem;margin:0}
+.hero p{margin:3px 0 0;opacity:.88;font-size:.85rem}
+.me{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:12px;
+  padding:10px 12px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.me-meta{display:flex;flex-direction:column;line-height:1.25}
+.me-meta small{opacity:.82;font-size:.78rem}
+.me button{
+  min-height:40px;
+  background:#fff;
+  color:#0f4c5c;
+  border:0;
+  border-radius:8px;
+  padding:6px 14px;
+  font:inherit;
+  font-size:.875rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.w{max-width:1240px;margin:-36px auto 0;padding:0 16px 32px}
+.card{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(15,35,70,.06)}
+.card h2{font-size:1rem;margin:0 0 12px}
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.k{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.k .card{border-top:4px solid var(--c);padding:12px 14px}
+.kv{font-size:1.35rem;font-weight:800}.kl{color:var(--mut);font-size:.78rem}
+.c{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.chart{position:relative;height:240px}
+.lead-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.lead-form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut);font-weight:600}
+.lead-form input,.lead-form select,td input,td select,.row input,.row select{
+  font:inherit;
+  font-size:max(1rem,1em);
+  color:var(--tx);
+  background:var(--in);
+  border:1px solid var(--bd);
+  border-radius:9px;
+  padding:8px 10px;
+  min-width:0;
+  width:100%;
+  min-height:44px;
+}
+.lead-form input:user-invalid,.lead-form select:user-invalid{border-color:var(--dn)}
+.span2{grid-column:span 2}
+@media (max-width:520px){.span2{grid-column:span 1}}
+.btn-save{
+  min-height:44px;
+  background:linear-gradient(135deg,#0f766e,#16a34a);
+  color:#fff;
+  border:0;
+  border-radius:9px;
+  padding:10px 14px;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  align-self:end;
+}
+.btn-save:disabled{opacity:.65;cursor:wait}
+.x{background:transparent;color:var(--dn);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1060px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd-soft);vertical-align:middle}
+th{color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;background:var(--in)}
+td input,td select{padding:5px 7px;min-height:36px;font-size:.875rem}
+#role{display:inline-block;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-size:.78rem;margin-top:4px}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--in);border:1px solid var(--bd-soft)}
+.b.due-over{background:var(--err-bg);border-color:var(--err-bd);color:var(--dn)}
+.b.due-today{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.bar{height:8px;background:var(--bd-soft);border-radius:6px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f766e,#22c55e)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.row input,.row select{width:auto;min-width:150px;min-height:40px;font-size:.9rem}
+.up{color:var(--up);font-weight:700}
+.dn{color:var(--dn);font-weight:700}
+.na .ec{display:none}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{
+  min-height:44px;
+  background:var(--card);
+  color:var(--tx);
+  border:1px solid var(--bd-soft);
+  border-radius:10px;
+  padding:9px 14px;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(15,35,70,.08);
+}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;border-color:transparent}
+#note{color:var(--mut);font-size:.85rem;margin-top:10px;min-height:1.2em}
+.empty{color:var(--mut);text-align:center;padding:24px 12px}
+.verify-banner{
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  color:var(--warn);
+  border-radius:12px;
+  padding:14px 16px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.verify-actions{display:flex;gap:8px;flex-wrap:wrap}
+.verify-actions button{
+  min-height:40px;
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid var(--warn-bd);
+  background:var(--card);
+  color:var(--tx);
+  font:inherit;
+  font-size:.875rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.chart-fallback{color:var(--mut);font-size:.85rem;padding:24px 12px;text-align:center}
+.b.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--up)}
+.b.blk{background:var(--err-bg);border-color:var(--err-bd);color:var(--dn)}
+.act-row{display:flex;gap:6px;flex-wrap:wrap}
+.act-btn{
+  min-height:36px;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--bd);
+  background:var(--in);
+  color:var(--tx);
+  font:inherit;
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.act-btn:hover:not(:disabled){background:var(--bd-soft)}
+.act-btn.danger{color:var(--dn);border-color:var(--err-bd);background:var(--err-bg)}
+.act-btn.safe{color:var(--up);border-color:var(--ok-bd);background:var(--ok-bg)}
+.act-btn:disabled{opacity:.5;cursor:not-allowed}
+.team-note{font-size:.85rem;color:var(--mut);margin:0 0 12px}
+.blocked-card{
+  background:var(--err-bg);
+  border:1px solid var(--err-bd);
+  color:var(--dn);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:12px;
+}
+.blocked-card h2{margin:0 0 6px;color:var(--dn)}
+.blocked-card p{margin:0;color:var(--tx)}
+.pending-card{
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  color:var(--warn);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:12px;
+}
+.pending-card h2{margin:0 0 6px;color:var(--warn)}
+.pending-card p{margin:0;color:var(--tx)}
+.b.pend{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.toolbar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-head h2{margin:0}
+.btn-export{
+  min-height:40px;
+  padding:6px 14px;
+  border-radius:9px;
+  border:1px solid var(--ac);
+  background:var(--card);
+  color:var(--ac);
+  font:inherit;
+  font-size:.875rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn-export:hover{background:var(--in)}
+.quick-links{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.qlink{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:2px 8px;
+  border-radius:99px;
+  font-size:.72rem;
+  font-weight:700;
+  text-decoration:none;
+  border:1px solid var(--bd-soft);
+  background:var(--in);
+  color:var(--tx);
+}
+.qlink.wa{border-color:#86efac;background:var(--ok-bg);color:var(--up)}
+.qlink:hover{filter:brightness(.96)}
+.row .search-box{flex:1 1 220px;min-width:190px}
+.row .range-pair{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.range-pair input{min-width:140px}
+.hist-list{
+  list-style:none;
+  margin:0 0 14px;
+  padding:0;
+  max-height:240px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.hist-item{
+  background:var(--in);
+  border:1px solid var(--bd-soft);
+  border-radius:10px;
+  padding:9px 11px;
+  font-size:.85rem;
+}
+.hist-meta{font-size:.74rem;color:var(--mut);margin-bottom:3px;font-weight:600}
+.hist-empty{color:var(--mut);font-size:.85rem;text-align:center;padding:12px}
+dialog.wide{width:min(620px,calc(100vw - 24px))}
+.edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.edit-grid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut);font-weight:600}
+.edit-grid input,.edit-grid select{
+  font:inherit;
+  font-size:max(1rem,1em);
+  min-height:44px;
+  padding:8px 10px;
+  color:var(--tx);
+  background:var(--in);
+  border:1.5px solid var(--bd);
+  border-radius:9px;
+  width:100%;
+}
+.edit-grid input:user-invalid{border-color:var(--dn)}
+.hist-form textarea{
+  font:inherit;
+  font-size:max(1rem,1em);
+  width:100%;
+  min-height:74px;
+  padding:10px 12px;
+  color:var(--tx);
+  background:var(--in);
+  border:1.5px solid var(--bd);
+  border-radius:10px;
+  resize:vertical;
+}
+.range-label{font-size:.78rem;color:var(--mut);margin-bottom:8px}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dash-head .btn-export{margin-left:auto}
+
+/* Native Modal Dialogs */
+dialog{
+  width:min(440px,calc(100vw - 24px));
+  background:var(--card);
+  color:var(--tx);
+  border:1px solid var(--bd-soft);
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 24px 60px rgba(4,12,28,.4);
+}
+dialog:modal{
+  overscroll-behavior:contain;
+}
+dialog::backdrop{
+  background:rgba(4,12,28,.58);
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+dialog h1{font-size:1.15rem;margin:0 0 6px}
+dialog p.dlg-sub{margin:0 0 14px;color:var(--mut);font-size:.875rem}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.dlg-actions button{min-height:42px;padding:8px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.btn-cancel{background:var(--in);color:var(--tx);border:1px solid var(--bd)}
+@media (pointer:coarse){
+  .field input,.lead-form input,.lead-form select,.btn-primary,.btn-save{min-height:52px}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH GATE (visible when signed out) -->
+<main id="auth-view" class="auth-shell">
+  <div id="auth-loading" class="auth-card loading-card" hidden>
+    <p>Checking session…</p>
+  </div>
+
+  <section id="auth-card" class="auth-card" aria-labelledby="auth-brand-title">
+    <div class="auth-brand">
+      <h1 id="auth-brand-title">📈 RA Sales Board</h1>
+      <p>Private client leads &amp; follow-up dashboard</p>
+    </div>
+
+    <div id="setup-alert" class="alert warn" role="status" hidden>
+      <strong>Supabase setup pending:</strong> Login chalu karne ke liye
+      <code>supabase-config.js</code> mein apna <code>SUPABASE_URL</code>,
+      <code>SUPABASE_ANON_KEY</code> aur <code>ADMIN_EMAIL</code> paste karein,
+      aur <code>supabase-schema.sql</code> Supabase SQL Editor mein Run karein.
+    </div>
+
+    <div id="auth-msg" class="alert" role="status" aria-live="polite" hidden></div>
+
+    <div class="auth-switch" role="tablist" aria-label="Account access">
+      <button type="button" id="mode-signin" role="tab" aria-selected="true" aria-controls="form-signin">Sign In</button>
+      <button type="button" id="mode-signup" role="tab" aria-selected="false" aria-controls="form-signup">Create Account</button>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <form id="form-signin" class="auth-form" method="post" aria-labelledby="signin-heading">
+      <h2 id="signin-heading" tabindex="-1">Apne Gmail se Sign In karein</h2>
+
+      <div class="field">
+        <label for="login-email">Gmail / Email <span aria-hidden="true">*</span></label>
+        <input id="login-email" name="email" type="email" autocomplete="username" spellcheck="false" enterkeyhint="next" placeholder="name@gmail.com" required>
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password <span aria-hidden="true">*</span></label>
+        <div class="pw-wrap">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" placeholder="Enter your password" required>
+          <button type="button" class="pw-toggle" data-target="login-password" aria-pressed="false" aria-label="Show password" aria-describedby="pw-toggle-warn">
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-show-reset" class="link-btn">Forgot password?</button>
+      <button type="submit" id="btn-signin" class="btn-primary">Sign In</button>
+    </form>
+
+    <!-- CREATE ACCOUNT FORM -->
+    <form id="form-signup" class="auth-form" method="post" aria-labelledby="signup-heading" hidden>
+      <h2 id="signup-heading" tabindex="-1">Naya Employee Account banayein</h2>
+
+      <div class="field">
+        <label for="signup-name">Full name <span aria-hidden="true">*</span></label>
+        <input id="signup-name" name="name" type="text" autocomplete="name" enterkeyhint="next" maxlength="100" placeholder="Your full name" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-email">Gmail / Email <span aria-hidden="true">*</span></label>
+        <input id="signup-email" name="email" type="email" autocomplete="username" spellcheck="false" enterkeyhint="next" placeholder="name@gmail.com" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-password">Password <span aria-hidden="true">*</span></label>
+        <div class="pw-wrap">
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" enterkeyhint="done" aria-describedby="signup-pw-hint" placeholder="Minimum 8 characters" required>
+          <button type="button" class="pw-toggle" data-target="signup-password" aria-pressed="false" aria-label="Show password" aria-describedby="pw-toggle-warn">
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <span id="signup-pw-hint" class="hint">At least 8 characters. Browser password manager can suggest one.</span>
+      </div>
+
+      <button type="submit" id="btn-signup" class="btn-primary">Create Account</button>
+    </form>
+
+    <!-- RESET PASSWORD FORM -->
+    <form id="form-reset" class="auth-form" method="post" aria-labelledby="reset-heading" hidden>
+      <h2 id="reset-heading" tabindex="-1">Password reset karein</h2>
+
+      <div class="field">
+        <label for="reset-email">Registered Gmail / Email <span aria-hidden="true">*</span></label>
+        <input id="reset-email" name="email" type="email" autocomplete="username" spellcheck="false" enterkeyhint="done" placeholder="name@gmail.com" required>
+      </div>
+
+      <button type="submit" id="btn-reset" class="btn-primary">Send Reset Link</button>
+      <button type="button" id="btn-back-signin" class="link-btn">Back to Sign In</button>
+    </form>
+
+    <!-- SET NEW PASSWORD (after clicking email reset link) -->
+    <form id="form-recover" class="auth-form" method="post" aria-labelledby="recover-heading" hidden>
+      <h2 id="recover-heading" tabindex="-1">Naya password set karein</h2>
+      <div class="field">
+        <label for="recover-password">New Password <span aria-hidden="true">*</span></label>
+        <div class="pw-wrap">
+          <input id="recover-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" enterkeyhint="done" placeholder="Minimum 8 characters" required>
+          <button type="button" class="pw-toggle" data-target="recover-password" aria-pressed="false" aria-label="Show password" aria-describedby="pw-toggle-warn">
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" id="btn-recover" class="btn-primary">Save New Password</button>
+    </form>
+
+    <span id="pw-toggle-warn" class="visually-hidden">Warning: this will display your password on the screen.</span>
+
+    <div class="privacy-foot">
+      🔒 Har employee ko sirf apne clients &amp; follow-ups dikhte hain. Admin ko sabhi ka data dikhta hai.
+    </div>
+  </section>
+</main>
+
+<!-- AUTHENTICATED DASHBOARD -->
+<div id="app-view" hidden>
+  <header class="hero">
+    <div class="hi">
+      <div>
+        <h1>📈 RA Sales Board</h1>
+        <p>Client leads • Follow-ups • Capital available • Segment • Performance</p>
+        <p><b id="role"></b></p>
+      </div>
+      <div class="me">
+        <div class="me-meta">
+          <b id="who"></b>
+          <small id="who-email"></small>
+        </div>
+        <button id="btn-logout" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="w">
+    <div id="verify-banner" class="verify-banner" role="alert" hidden>
+      <div>
+        <strong>Admin email verify karein:</strong> Security ke liye sabhi employees ka data dekhne se pehle apna Admin Gmail verify karna zaroori hai.
+      </div>
+      <div class="verify-actions">
+        <button type="button" id="btn-send-verify">Send verification email</button>
+        <button type="button" id="btn-refresh-verify">I've verified — Refresh</button>
+      </div>
+    </div>
+
+    <div id="global-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Dashboard sections">
+      <button type="button" role="tab" aria-selected="true" aria-controls="t-add" data-t="add">➕ Add Lead</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-leads" data-t="leads">📋 My Leads</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-dash" data-t="dash">📊 My Dashboard</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-team" data-t="team" id="tab-team-btn" hidden>👥 Team &amp; Access</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-trash" data-t="trash" id="tab-trash-btn" hidden>🗑️ Trash</button>
+    </div>
+
+    <section id="pending-banner" class="pending-card" role="status" hidden>
+      <h2>⏳ Waiting for Admin Approval</h2>
+      <p>Aapka account ban gaya hai! Admin jab <strong>Team &amp; Access</strong> se aapka Gmail approve karenge tab aapko apne clients aur follow-ups dikhne lagenge.</p>
+    </section>
+
+    <section id="blocked-banner" class="blocked-card" role="alert" hidden>
+      <h2>🚫 Account Deactivated</h2>
+      <p>Aapka access Admin ne block kar diya hai. Clients aur follow-ups dekhne ke liye Admin se contact karein.</p>
+    </section>
+
+    <!-- ADD LEAD TAB -->
+    <section id="t-add" role="tabpanel">
+      <div class="card" style="margin-bottom:12px">
+        <h2>➕ Add new lead</h2>
+        <form id="f" class="lead-form" method="post">
+          <label id="en-wrap" hidden for="en">Assign to employee *
+            <select id="en" name="employeeSelect"></select>
+          </label>
+          <label id="eol" hidden for="eo">Other employee name *
+            <input id="eo" name="employeeOther" placeholder="Full name">
+          </label>
+          <label for="cl">Client name *
+            <input id="cl" name="client" required maxlength="150" placeholder="Client name">
+          </label>
+          <label for="ph">Phone
+            <input id="ph" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number">
+          </label>
+          <label for="cap">Amount available to work (₹)
+            <input id="cap" name="capital" type="number" min="0" placeholder="e.g. 500000">
+          </label>
+          <label for="sg">Segment they work in
+            <select id="sg" name="segment"></select>
+          </label>
+          <label for="sd">Start working date
+            <input id="sd" name="startDate" type="date">
+          </label>
+          <label for="val">Service fee / deal value (₹)
+            <input id="val" name="value" type="number" min="0" placeholder="Fee">
+          </label>
+          <label for="st">Stage
+            <select id="st" name="stage"></select>
+          </label>
+          <label for="fu">Next follow-up
+            <input id="fu" name="followUp" type="date">
+          </label>
+          <label class="span2" for="nt">Remark / note
+            <input id="nt" name="notes" placeholder="Remark / note">
+          </label>
+          <button class="btn-save" id="btn-save-lead" type="submit">Save lead</button>
+        </form>
+        <div id="note" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LEADS TAB -->
+    <section id="t-leads" role="tabpanel" hidden>
+      <div class="card">
+        <div class="toolbar-head">
+          <h2 id="lt">My leads</h2>
+          <button type="button" class="btn-export" id="btn-export-csv">📥 Export CSV</button>
+        </div>
+        <search>
+          <div class="row">
+            <input id="fq" class="search-box" type="search" enterkeyhint="search" placeholder="Search client, phone, segment, remark…" aria-label="Search leads">
+            <select id="fm" aria-label="Filter by date range">
+              <option value="all">All time</option>
+              <option value="today">Today</option>
+              <option value="week">This week</option>
+              <option value="month">This month</option>
+              <option value="lastmonth">Last month</option>
+              <option value="custom">Custom range</option>
+            </select>
+            <div class="range-pair" id="custom-range" hidden>
+              <input id="f-from" type="date" aria-label="From date">
+              <span class="kl">to</span>
+              <input id="f-to" type="date" aria-label="To date">
+            </div>
+            <select id="ff" aria-label="Filter by follow-up">
+              <option value="">All follow-ups</option>
+              <option value="overdue">Overdue follow-ups</option>
+              <option value="today">Due today</option>
+              <option value="upcoming">Next 7 days</option>
+              <option value="none">No follow-up set</option>
+            </select>
+            <select id="fe" aria-label="Filter by employee"><option value="">All employees</option></select>
+            <select id="fs" aria-label="Filter by stage"><option value="">All stages</option></select>
+            <select id="fg" aria-label="Filter by segment"><option value="">All segments</option></select>
+          </div>
+        </search>
+        <div id="leads-count" class="range-label" role="status" aria-live="polite"></div>
+        <div class="sc">
+          <table>
+            <thead>
+              <tr>
+                <th>Updated</th>
+                <th class="ec">Employee</th>
+                <th>Client &amp; Quick Contact</th>
+                <th>Segment</th>
+                <th>Capital</th>
+                <th>Fee</th>
+                <th>Stage</th>
+                <th>Start date</th>
+                <th>Follow-up</th>
+                <th>Remark / Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD TAB -->
+    <section id="t-dash" role="tabpanel" hidden>
+      <div class="dash-head">
+        <div class="range-label" id="dash-range-label" style="margin:0">Showing: All time</div>
+        <button type="button" class="btn-export" id="btn-export-csv-dash">📥 Export CSV</button>
+      </div>
+      <div id="dash-empty" class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap" hidden>
+        <div>
+          <h2 style="margin:0 0 4px">📊 Abhi koi client lead add nahi hui hai</h2>
+          <p class="kl" style="margin:0;font-size:.875rem">Jab aap ya aapke employees leads add karenge, yahan saare charts, KPIs aur leaderboard automatically bhar jayenge.</p>
+        </div>
+        <button type="button" class="btn-primary" id="btn-dash-add-first">➕ Add First Lead</button>
+      </div>
+      <div class="grid k" id="kpi"></div>
+
+      <div class="grid c">
+        <div class="card"><h2>Sales funnel (leads per stage)</h2><div class="chart"><canvas id="c1"></canvas></div></div>
+        <div class="card"><h2>Capital by segment (₹)</h2><div class="chart"><canvas id="c2"></canvas></div></div>
+        <div class="card" id="c3-card"><h2>Leads vs onboarded by employee</h2><div class="chart"><canvas id="c3"></canvas></div></div>
+        <div class="card" id="c4-card"><h2>Fee collected by employee (₹)</h2><div class="chart"><canvas id="c4"></canvas></div></div>
+      </div>
+
+      <div class="card" id="lbcard" style="margin-bottom:12px">
+        <h2>🏆 Employee leaderboard</h2>
+        <div class="sc">
+          <table style="min-width:700px">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Leads</th>
+                <th>Won</th>
+                <th>Lost</th>
+                <th>Conversion</th>
+                <th>Fee collected</th>
+                <th>Capital onboarded</th>
+              </tr>
+            </thead>
+            <tbody id="lb"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TEAM & ACCESS TAB -->
+    <section id="t-team" role="tabpanel" hidden>
+      <div class="card">
+        <h2>👥 Team Access &amp; Employee Control</h2>
+        <p class="team-note">Naye employees ko <strong>Approve</strong> karein tabhi unhe dashboard khulega. Agar koi employee company chhod de to <strong>Block Access</strong> se turant lock karein, password change/reset karein, aur uski leads transfer karein.</p>
+        <div class="sc">
+          <table style="min-width:760px">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Status</th>
+                <th>Clients</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="team-tb"></tbody>
+          </table>
+        </div>
+        <div id="team-note" role="status" aria-live="polite" style="margin-top:10px;font-size:.85rem;color:var(--mut)"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TRASH / RECOVERY TAB -->
+    <section id="t-trash" role="tabpanel" hidden>
+      <div class="card">
+        <h2>🗑️ Trash &amp; Deleted Leads Recovery</h2>
+        <p class="team-note">Jab koi employee ya Admin lead delete karta hai, woh pehle yahan aati hai (permanent delete sirf Admin kar sakta hai). Aap kisi bhi lead ko wapas <strong>Restore</strong> kar sakte hain.</p>
+        <div class="sc">
+          <table style="min-width:780px">
+            <thead>
+              <tr>
+                <th>Deleted On</th>
+                <th>Deleted By</th>
+                <th>Employee</th>
+                <th>Client</th>
+                <th>Segment / Stage</th>
+                <th>Capital / Fee</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trash-tb"></tbody>
+          </table>
+        </div>
+        <div id="trash-note" role="status" aria-live="polite" style="margin-top:10px;font-size:.85rem;color:var(--mut)"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: Full Lead Edit -->
+<dialog id="dlg-edit" class="wide" aria-labelledby="dlg-edit-title">
+  <h1 id="dlg-edit-title">Edit Client Lead</h1>
+  <p class="dlg-sub" id="dlg-edit-sub"></p>
+  <form id="form-edit-lead" method="post">
+    <div class="edit-grid">
+      <label for="ed-cl">Client name *
+        <input id="ed-cl" name="client" required maxlength="150" autofocus>
+      </label>
+      <label for="ed-ph">Phone
+        <input id="ed-ph" name="phone" type="tel" inputmode="tel">
+      </label>
+      <label for="ed-cap">Capital (₹)
+        <input id="ed-cap" name="capital" type="number" min="0">
+      </label>
+      <label for="ed-val">Fee / Deal value (₹)
+        <input id="ed-val" name="value" type="number" min="0">
+      </label>
+      <label for="ed-sg">Segment
+        <select id="ed-sg" name="segment"></select>
+      </label>
+      <label for="ed-st">Stage
+        <select id="ed-st" name="stage"></select>
+      </label>
+      <label for="ed-sd">Start date
+        <input id="ed-sd" name="startDate" type="date">
+      </label>
+      <label for="ed-fu">Next follow-up
+        <input id="ed-fu" name="followUp" type="date">
+      </label>
+      <label class="span2" for="ed-nt">Latest remark / note
+        <input id="ed-nt" name="notes" placeholder="Remark / note">
+      </label>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-cancel" id="dlg-edit-cancel">Cancel</button>
+      <button type="submit" class="btn-primary" id="btn-edit-save">Save Changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: Call / Follow-up History Log -->
+<dialog id="dlg-history" class="wide" aria-labelledby="dlg-hist-title">
+  <h1 id="dlg-hist-title">Call &amp; Follow-up History</h1>
+  <p class="dlg-sub" id="dlg-hist-sub"></p>
+  <ul id="hist-list" class="hist-list"></ul>
+  <form id="form-history" class="hist-form" method="post">
+    <div class="field">
+      <label for="hist-note">Add new call / follow-up update <span aria-hidden="true">*</span></label>
+      <textarea id="hist-note" name="historyNote" required maxlength="500" placeholder="e.g. Client ne call uthaya, kal subah KYC documents bhejne ko bola…" autofocus></textarea>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-cancel" id="dlg-hist-cancel">Close</button>
+      <button type="submit" class="btn-primary" id="btn-hist-save">Add Log Entry</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: Change / Reset Employee Password -->
+<dialog id="dlg-password" aria-labelledby="dlg-pw-title">
+  <h1 id="dlg-pw-title">Change Employee Password</h1>
+  <p class="dlg-sub" id="dlg-pw-sub"></p>
+
+  <div id="dlg-pw-local" hidden>
+    <form id="form-admin-pw" class="auth-form" method="post">
+      <div class="field">
+        <label for="admin-new-pw">New Password <span aria-hidden="true">*</span></label>
+        <div class="pw-wrap">
+          <input id="admin-new-pw" name="newPassword" type="password" autocomplete="new-password" minlength="8" enterkeyhint="done" placeholder="Minimum 8 characters" required autofocus>
+          <button type="button" class="pw-toggle" data-target="admin-new-pw" aria-pressed="false" aria-label="Show password" aria-describedby="pw-toggle-warn">
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <span class="hint">Local Test Mode: password abhi immediately change ho jayega.</span>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn-cancel" id="dlg-pw-cancel-local">Cancel</button>
+        <button type="submit" class="btn-primary">Update Password</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="dlg-pw-cloud" hidden>
+    <div class="alert warn">
+      <strong>Supabase Security Notice:</strong> Direct kisi aur employee ka password frontend se badalne ke liye <strong>Supabase service_role backend</strong> zaroori hota hai. Iske bina 2 safe options hain:
+    </div>
+    <ol style="margin:0 0 12px;padding-left:20px;font-size:.875rem;line-height:1.55">
+      <li><strong>Recommended (Instant):</strong> Peeche table mein <strong>Block Access</strong> click karein — employee purana password jaante hue bhi database se turant block ho jayega.</li>
+      <li><strong>Supabase Dashboard:</strong> <em>Authentication → Users → … → Send password recovery / Delete user</em> se directly manage karein.</li>
+    </ol>
+    <div class="dlg-actions">
+      <button type="button" class="btn-cancel" id="dlg-pw-send-reset" autofocus>Send reset email</button>
+      <form method="dialog"><button type="submit" class="btn-primary">Close</button></form>
+    </div>
+    <p class="hint" style="margin-top:8px">Note: Reset email employee ke Gmail par jata hai — agar employee apna personal Gmail use karta hai to <strong>Block Access</strong> zaroor enable karein.</p>
+  </div>
+</dialog>
+
+<!-- MODAL: Transfer Departing Employee's Leads -->
+<dialog id="dlg-transfer" aria-labelledby="dlg-tr-title">
+  <h1 id="dlg-tr-title">Transfer Client Leads</h1>
+  <p class="dlg-sub" id="dlg-tr-sub"></p>
+  <form id="form-transfer" class="auth-form" method="post">
+    <div class="field">
+      <label for="transfer-to">Assign all leads to <span aria-hidden="true">*</span></label>
+      <select id="transfer-to" name="targetUid" required autofocus style="min-height:48px;font:inherit;font-size:max(1rem,1em);color:var(--tx);background:var(--in);border:1.5px solid var(--bd);border-radius:10px;padding:8px 12px"></select>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-cancel" id="dlg-tr-cancel">Cancel</button>
+      <button type="submit" class="btn-primary" id="btn-transfer-go">Transfer Leads</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { ADMIN_EMAIL, SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "./supabase-config.js";
+
+const STAGES = ["New", "Contacted", "Demo", "KYC", "Won", "Lost"];
+const SEG = ["Equity Cash", "Intraday", "Futures & Options", "Commodity", "Currency", "Mutual Funds", "IPO / Investment", "Long-term Advisory", "Education"];
+const OLD = { Meeting: "Demo", Proposal: "KYC" };
+const SC = ["#94a3b8", "#38bdf8", "#a78bfa", "#f59e0b", "#22c55e", "#ef4444"];
+const PAL = ["#0f766e", "#2563eb", "#f59e0b", "#a855f7", "#ef4444", "#06b6d4", "#84cc16", "#f472b6", "#facc15"];
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const mk = (el, cls, t) => {
+  const e = document.createElement(el);
+  if (t != null) e.textContent = t;
+  if (cls) e.className = cls;
+  return e;
+};
+const localToday = () => new Date().toLocaleDateString("en-CA");
+const dt = (t) => {
+  if (!t) return "-";
+  const ms = typeof t === "number" ? t : (t.toMillis ? t.toMillis() : Number(t) || 0);
+  return ms ? new Date(ms).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+};
+const tsMillis = (t) => typeof t === "number" ? t : (t && t.toMillis ? t.toMillis() : 0);
+const stg = (p) => OLD[p.stage] || p.stage || "New";
+
+// Populate dropdowns
+STAGES.forEach((s) => { $("st").add(new Option(s, s)); $("fs").add(new Option(s, s)); $("ed-st").add(new Option(s, s)); });
+SEG.forEach((s) => { $("sg").add(new Option(s, s)); $("fg").add(new Option(s, s)); $("ed-sg").add(new Option(s, s)); });
+
+const normPhone10 = (ph) => {
+  const digits = String(ph || "").replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : "";
+};
+const fmtDateTime = (ms) => ms
+  ? new Date(ms).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  : "-";
+const csvCell = (val) => {
+  let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+// State
+const configured = isSupabaseConfigured();
+const effectiveAdminEmail = (
+  typeof ADMIN_EMAIL === "string" &&
+  ADMIN_EMAIL.includes("@") &&
+  !ADMIN_EMAIL.trim().startsWith("YOUR_")
+    ? ADMIN_EMAIL
+    : "admin@gmail.com"
+).trim().toLowerCase();
+
+// Local test storage (ONLY used while supabase-config.js still has placeholders)
+const DEMO_USERS_KEY = "ra_demo_users_v1";
+const DEMO_LEADS_KEY = "ra_demo_leads_v1";
+const DEMO_SESSION_KEY = "ra_demo_session_v1";
+
+function readDemo(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function writeDemo(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {}
+}
+async function hashDemoPassword(email, password) {
+  const input = `${email.toLowerCase()}:${password}`;
+  if (window.crypto && window.crypto.subtle) {
+    const data = new TextEncoder().encode(input);
+    const digest = await window.crypto.subtle.digest("SHA-256", data);
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return input;
+}
+function refreshDemoState() {
+  const allUsers = readDemo(DEMO_USERS_KEY, []);
+  const allLeads = readDemo(DEMO_LEADS_KEY, []);
+  usersList = isAdminActive
+    ? allUsers.map((u) => ({
+        uid: u.uid,
+        name: u.name,
+        email: u.email,
+        disabled: !!u.disabled,
+        approved: u.approved !== false
+      }))
+    : [];
+  allLoadedItems = isAdminActive
+    ? allLeads
+    : allLeads.filter((l) => l.ownerUid === currentUser.uid);
+  splitLoadedItems();
+  if (isAdminActive) {
+    populateEmployeeSelect();
+    renderTeam();
+    renderTrash();
+  }
+  render();
+}
+function enterDemoSession(userRec) {
+  currentUser = {
+    uid: userRec.uid,
+    email: userRec.email,
+    displayName: userRec.name,
+    emailVerified: true
+  };
+  currentProfileName = userRec.name;
+  isAdminEmail = userRec.email.toLowerCase() === effectiveAdminEmail;
+  isAdminActive = isAdminEmail;
+  isAccountBlocked = !isAdminActive && !!userRec.disabled;
+  isAccountPending = !isAdminActive && !isAccountBlocked && userRec.approved === false;
+  writeDemo(DEMO_SESSION_KEY, { uid: userRec.uid });
+
+  $("auth-view").hidden = true;
+  $("app-view").hidden = false;
+  paintRole();
+  if (isAccountBlocked || isAccountPending) return;
+  tab(isAdminActive ? "dash" : "leads");
+  refreshDemoState();
+  setNote("Local Test Mode: data sirf is browser mein save ho raha hai (real team use ke liye Supabase connect karein).");
+}
+
+function splitLoadedItems() {
+  items = allLoadedItems.filter((l) => l.deleted !== true);
+  trashItems = allLoadedItems.filter((l) => l.deleted === true);
+}
+
+// Supabase row mappers (DB snake_case <-> UI camelCase)
+function mapLeadFromDb(r) {
+  return {
+    id: r.id,
+    ownerUid: r.owner_uid,
+    ownerEmail: r.owner_email,
+    employee: r.employee,
+    client: r.client,
+    phone: r.phone || "",
+    capital: +r.capital || 0,
+    segment: r.segment || SEG[0],
+    startDate: r.start_date || "",
+    value: +r.value || 0,
+    stage: r.stage || "New",
+    followUp: r.follow_up || "",
+    notes: r.notes || "",
+    history: Array.isArray(r.history) ? r.history : [],
+    deleted: !!r.deleted,
+    deletedAt: r.deleted_at || null,
+    deletedBy: r.deleted_by || "",
+    createdAt: r.created_at || 0,
+    updatedAt: r.updated_at || 0
+  };
+}
+function mapLeadPatchToDb(patch) {
+  const keyMap = {
+    ownerUid: "owner_uid",
+    ownerEmail: "owner_email",
+    employee: "employee",
+    client: "client",
+    phone: "phone",
+    capital: "capital",
+    segment: "segment",
+    startDate: "start_date",
+    value: "value",
+    stage: "stage",
+    followUp: "follow_up",
+    notes: "notes",
+    history: "history",
+    deleted: "deleted",
+    deletedAt: "deleted_at",
+    deletedBy: "deleted_by",
+    createdAt: "created_at",
+    updatedAt: "updated_at"
+  };
+  const out = {};
+  Object.keys(patch).forEach((k) => {
+    if (keyMap[k]) out[keyMap[k]] = patch[k];
+  });
+  return out;
+}
+function mapProfileFromDb(r) {
+  return {
+    uid: r.id,
+    name: r.name,
+    email: r.email,
+    disabled: !!r.disabled,
+    approved: r.approved !== false
+  };
+}
+
+let sb = null;
+let sbChannel = null;
+let isRecoveryMode = false;
+
+let currentUser = null;
+let currentProfileName = "";
+let isAdminEmail = false;
+let isAdminActive = false;
+let isAccountBlocked = false;
+let isAccountPending = false;
+let activeTargetUser = null;
+let activeEditLead = null;
+let activeHistoryLead = null;
+let allLoadedItems = [];
+let items = [];
+let trashItems = [];
+let lastFilteredLeads = [];
+let usersList = [];
+let charts = {};
+
+// Auth UI helpers
+function showAuthMsg(text, kind = "err") {
+  const box = $("auth-msg");
+  box.textContent = text;
+  box.className = "alert " + kind;
+  box.hidden = !text;
+}
+function clearAuthMsg() {
+  $("auth-msg").hidden = true;
+  $("auth-msg").textContent = "";
+}
+function setAuthMode(mode, moveFocus = true) {
+  clearAuthMsg();
+  const isSignIn = mode === "signin";
+  const isSignUp = mode === "signup";
+  const isReset = mode === "reset";
+  const isRecover = mode === "recover";
+
+  $("form-signin").hidden = !isSignIn;
+  $("form-signup").hidden = !isSignUp;
+  $("form-reset").hidden = !isReset;
+  $("form-recover").hidden = !isRecover;
+  $("mode-signin").setAttribute("aria-selected", String(isSignIn));
+  $("mode-signup").setAttribute("aria-selected", String(isSignUp));
+
+  if (moveFocus) {
+    const headingId = isSignIn ? "signin-heading" : (isSignUp ? "signup-heading" : (isRecover ? "recover-heading" : "reset-heading"));
+    $(headingId).focus();
+  }
+}
+
+$("mode-signin").addEventListener("click", () => setAuthMode("signin"));
+$("mode-signup").addEventListener("click", () => setAuthMode("signup"));
+$("btn-show-reset").addEventListener("click", () => {
+  $("reset-email").value = $("login-email").value.trim();
+  setAuthMode("reset");
+});
+$("btn-back-signin").addEventListener("click", () => setAuthMode("signin"));
+
+// Accessible show/hide password toggles
+document.querySelectorAll(".pw-toggle").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = $(btn.dataset.target);
+    const showing = btn.getAttribute("aria-pressed") === "true";
+    const next = !showing;
+    target.type = next ? "text" : "password";
+    btn.setAttribute("aria-pressed", String(next));
+    btn.setAttribute("aria-label", next ? "Hide password" : "Show password");
+  });
+});
+
+function friendlyAuthError(err) {
+  const msg = String((err && (err.message || err.error_description)) || "").toLowerCase();
+  if (msg.includes("invalid login credentials")) return "Email ya password galat hai. Please dobara check karein.";
+  if (msg.includes("email not confirmed")) return "Pehle apna Gmail inbox check karein aur confirmation link par click karein.";
+  if (msg.includes("user already registered") || msg.includes("already been registered")) return "Yeh Gmail pehle se registered hai. Sign In tab se login karein.";
+  if (msg.includes("password should be at least") || msg.includes("weak password")) return "Password thoda strong rakhein (minimum 8 characters).";
+  if (msg.includes("invalid email") || msg.includes("unable to validate email")) return "Please valid email address enter karein.";
+  if (msg.includes("rate limit") || msg.includes("too many")) return "Bahut zyada attempts ho gaye hain. Thodi der baad try karein.";
+  if (msg.includes("failed to fetch") || msg.includes("network")) return "Internet connection check karein aur dobara try karein.";
+  return err && err.message ? err.message : "Kuch error aa gayi. Please try again.";
+}
+
+// App note helper
+function setNote(text, isErr = false) {
+  const el = $("note");
+  el.textContent = text;
+  el.style.color = isErr ? "var(--dn)" : "var(--mut)";
+  const g = $("global-alert");
+  if (g) {
+    if (isErr && text) {
+      g.textContent = text;
+      g.className = "alert err";
+      g.hidden = false;
+    } else if (!isErr) {
+      g.hidden = true;
+      g.textContent = "";
+    }
+  }
+}
+function setTeamNote(text, isErr = false) {
+  const el = $("team-note");
+  el.textContent = text;
+  el.style.color = isErr ? "var(--dn)" : "var(--mut)";
+}
+function setTrashNote(text, isErr = false) {
+  const el = $("trash-note");
+  el.textContent = text;
+  el.style.color = isErr ? "var(--dn)" : "var(--mut)";
+}
+
+// Tabs inside authenticated dashboard
+function tab(name) {
+  ["add", "leads", "dash", "team", "trash"].forEach((t) => {
+    $("t-" + t).hidden = t !== name;
+  });
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    b.setAttribute("aria-selected", String(b.dataset.t === name));
+  });
+  if (name === "team" && isAdminActive) renderTeam();
+  if (name === "trash" && isAdminActive) renderTrash();
+  Object.values(charts).forEach((c) => c.resize());
+}
+document.querySelectorAll("#tabs button").forEach((b) => {
+  b.addEventListener("click", () => tab(b.dataset.t));
+});
+$("btn-dash-add-first").addEventListener("click", () => tab("add"));
+
+// Admin employee dropdown
+function showEo() {
+  const isOther = isAdminActive && $("en").value === "__o";
+  $("eol").hidden = !isOther;
+  $("eo").required = isOther;
+}
+$("en").addEventListener("change", showEo);
+
+function populateEmployeeSelect() {
+  const sel = $("en");
+  const prev = sel.value;
+  sel.textContent = "";
+  if (!isAdminActive || !currentUser) return;
+
+  sel.add(new Option(`Myself (${currentProfileName || currentUser.email})`, currentUser.uid));
+  usersList
+    .filter((u) => u.uid !== currentUser.uid)
+    .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
+    .forEach((u) => {
+      sel.add(new Option(`${u.name || u.email} (${u.email})`, u.uid));
+    });
+  sel.add(new Option("Other (name only — Admin owned)", "__o"));
+
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  showEo();
+}
+
+function paintRole() {
+  const demoTag = configured ? "" : " [LOCAL TEST MODE]";
+  const restricted = isAccountBlocked || isAccountPending;
+  const label = isAccountBlocked
+    ? "🚫 Access Deactivated — contact Admin"
+    : (isAccountPending
+      ? "⏳ Waiting for Admin Approval"
+      : (isAdminActive
+        ? "👑 Admin view — all employees' clients & follow-ups" + demoTag
+        : (configured && isAdminEmail && !currentUser?.emailVerified
+          ? "⚠️ Admin email unverified — verify to unlock all data"
+          : "🔒 Private view — only your clients & follow-ups" + demoTag)));
+  $("role").textContent = label;
+  $("who").textContent = currentProfileName || currentUser?.displayName || "User";
+  $("who-email").textContent = currentUser?.email || "";
+  $("verify-banner").hidden = !(configured && isAdminEmail && currentUser && !currentUser.emailVerified);
+  $("blocked-banner").hidden = !isAccountBlocked;
+  $("pending-banner").hidden = !isAccountPending;
+  $("tabs").hidden = restricted;
+
+  if (restricted) {
+    ["add", "leads", "dash", "team", "trash"].forEach((t) => { $("t-" + t).hidden = true; });
+    return;
+  }
+
+  $("en-wrap").hidden = !isAdminActive;
+  $("en").required = isAdminActive;
+  if (!isAdminActive) {
+    $("eol").hidden = true;
+    $("eo").required = false;
+  } else {
+    populateEmployeeSelect();
+  }
+
+  document.body.classList.toggle("na", !isAdminActive);
+  $("lbcard").hidden = !isAdminActive;
+  $("c3-card").hidden = !isAdminActive;
+  $("c4-card").hidden = !isAdminActive;
+  $("fe").hidden = !isAdminActive;
+  $("tab-team-btn").hidden = !isAdminActive;
+  $("tab-trash-btn").hidden = !isAdminActive;
+
+  document.querySelector('#tabs [data-t="leads"]').textContent = isAdminActive ? "📋 All Employees' Leads" : "📋 My Leads";
+  document.querySelector('#tabs [data-t="dash"]').textContent = isAdminActive ? "📊 Master Dashboard" : "📊 My Dashboard";
+  $("lt").textContent = isAdminActive ? "All leads — all employees (Admin can edit any lead)" : "My leads & follow-ups (Private)";
+}
+
+// Charts
+function destroyCharts() {
+  Object.values(charts).forEach((c) => {
+    try { c.destroy(); } catch (e) {}
+  });
+  charts = {};
+}
+
+function renderChart(id, cfg) {
+  const canvas = $(id);
+  if (!canvas) return;
+  if (typeof window.Chart === "undefined") {
+    const parent = canvas.parentElement;
+    if (parent && !parent.querySelector(".chart-fallback")) {
+      canvas.hidden = true;
+      parent.append(mk("div", "chart-fallback", "Chart.js load nahi hua (internet check karein). Data table & KPIs upar/neeche available hain."));
+    }
+    return;
+  }
+  const fb = canvas.parentElement.querySelector(".chart-fallback");
+  if (fb) fb.remove();
+  canvas.hidden = false;
+
+  const mutColor = getComputedStyle(document.documentElement).getPropertyValue("--mut").trim() || "#64748b";
+  window.Chart.defaults.color = mutColor;
+
+  if (charts[id]) {
+    charts[id].data = cfg.data;
+    charts[id].options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options || {});
+    charts[id].update();
+    return;
+  }
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options || {});
+  charts[id] = new window.Chart(canvas, cfg);
+}
+
+// Re-theme charts when OS dark/light mode changes
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (!currentUser) return;
+  destroyCharts();
+  render();
+});
+
+function followUpStatus(dateStr, stage) {
+  if (!dateStr || stage === "Won" || stage === "Lost") return "none";
+  const today = localToday();
+  if (dateStr < today) return "overdue";
+  if (dateStr === today) return "today";
+  const limit = new Date();
+  limit.setDate(limit.getDate() + 7);
+  const weekStr = limit.toLocaleDateString("en-CA");
+  return dateStr <= weekStr ? "upcoming" : "later";
+}
+
+function stats(sourceItems = items) {
+  const m = {};
+  sourceItems.forEach((p) => {
+    const e = p.employee || p.ownerEmail || "Unknown";
+    const r = m[e] || (m[e] = { n: 0, won: 0, lost: 0, fee: 0, cap: 0 });
+    r.n++;
+    const s = stg(p);
+    if (s === "Won") {
+      r.won++;
+      r.fee += +p.value || 0;
+      r.cap += +p.capital || 0;
+    } else if (s === "Lost") {
+      r.lost++;
+    }
+  });
+  return m;
+}
+
+function dateRangeBounds() {
+  const mode = $("fm").value || "all";
+  const now = new Date();
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const endOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+
+  if (mode === "today") {
+    return { start: startOfDay(now), end: endOfDay(now), label: "Today" };
+  }
+  if (mode === "week") {
+    const startD = new Date(now);
+    const day = startD.getDay() || 7; // Monday start
+    startD.setDate(startD.getDate() - (day - 1));
+    return { start: startOfDay(startD), end: endOfDay(now), label: "This week" };
+  }
+  if (mode === "month") {
+    const startD = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { start: startOfDay(startD), end: endOfDay(now), label: now.toLocaleString("en-IN", { month: "long", year: "numeric" }) };
+  }
+  if (mode === "lastmonth") {
+    const startD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const endD = new Date(now.getFullYear(), now.getMonth(), 0);
+    return { start: startOfDay(startD), end: endOfDay(endD), label: startD.toLocaleString("en-IN", { month: "long", year: "numeric" }) };
+  }
+  if (mode === "custom") {
+    const fromVal = $("f-from").value;
+    const toVal = $("f-to").value;
+    const start = fromVal ? new Date(fromVal + "T00:00:00").getTime() : 0;
+    const end = toVal ? new Date(toVal + "T23:59:59.999").getTime() : Infinity;
+    const lbl = (fromVal || "Start") + " to " + (toVal || "Today");
+    return { start, end, label: lbl };
+  }
+  return { start: 0, end: Infinity, label: "All time" };
+}
+
+function inDateRange(ms, bounds) {
+  if (!bounds || (bounds.start === 0 && bounds.end === Infinity)) return true;
+  if (!ms) return false;
+  return ms >= bounds.start && ms <= bounds.end;
+}
+
+function exportLeadsCsv(rows) {
+  if (!rows.length) {
+    setNote("Export karne ke liye koi lead nahi mili.", true);
+    return;
+  }
+  const headers = ["Updated Date", "Employee", "Employee Email", "Client Name", "Phone", "Segment", "Capital (INR)", "Fee (INR)", "Stage", "Start Date", "Follow-up Date", "Latest Remark", "Log Count"];
+  const lines = [headers.map(csvCell).join(",")];
+  rows.forEach((p) => {
+    lines.push([
+      dt(p.updatedAt),
+      p.employee || "",
+      p.ownerEmail || "",
+      p.client || "",
+      p.phone || "",
+      p.segment || "",
+      +p.capital || 0,
+      +p.value || 0,
+      stg(p),
+      p.startDate || "",
+      p.followUp || "",
+      p.notes || "",
+      Array.isArray(p.history) ? p.history.length : 0
+    ].map(csvCell).join(","));
+  });
+  // UTF-8 BOM so Microsoft Excel displays ₹ and Hindi characters cleanly
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `RA-Sales-Leads-${localToday()}.csv`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setNote(`CSV exported ✓ (${rows.length} leads)`);
+}
+
+function findDuplicateLead(phoneStr, excludeId = "") {
+  const target10 = normPhone10(phoneStr);
+  if (!target10) return null;
+  const pool = !configured
+    ? readDemo(DEMO_LEADS_KEY, []).filter((l) => l.deleted !== true)
+    : items;
+  return pool.find((l) => l.id !== excludeId && normPhone10(l.phone) === target10) || null;
+}
+
+function makeHistoryEntry(text) {
+  return {
+    at: Date.now(),
+    by: currentProfileName || currentUser?.email || "User",
+    text: String(text || "").trim().slice(0, 500)
+  };
+}
+
+function showChartEmpty(id, msg) {
+  const canvas = $(id);
+  if (!canvas) return;
+  if (charts[id]) {
+    try { charts[id].destroy(); } catch (e) {}
+    delete charts[id];
+  }
+  const parent = canvas.parentElement;
+  if (!parent) return;
+  let fb = parent.querySelector(".chart-fallback");
+  if (!fb) {
+    fb = mk("div", "chart-fallback", msg);
+    parent.append(fb);
+  } else {
+    fb.textContent = msg;
+  }
+  canvas.hidden = true;
+}
+
+function render() {
+  const bounds = dateRangeBounds();
+  $("custom-range").hidden = $("fm").value !== "custom";
+  $("dash-range-label").textContent = "Showing: " + bounds.label;
+  $("dash-empty").hidden = items.length > 0;
+
+  const rangedItems = items.filter((p) => inDateRange(tsMillis(p.updatedAt || p.createdAt), bounds));
+  const st = stats(rangedItems);
+  const empsAlpha = Object.keys(st).sort();
+  const empsRanked = [...empsAlpha].sort((a, b) => st[b].fee - st[a].fee || st[b].won - st[a].won);
+  const won = rangedItems.filter((p) => stg(p) === "Won");
+  const open = rangedItems.filter((p) => !["Won", "Lost"].includes(stg(p)));
+  const dueFollowUps = items.filter((p) => {
+    const fs = followUpStatus(p.followUp, stg(p));
+    return fs === "overdue" || fs === "today";
+  });
+  const sum = (a, f) => a.reduce((t, p) => t + (+p[f] || 0), 0);
+  const conv = rangedItems.length ? Math.round((won.length / rangedItems.length) * 100) : 0;
+
+  // Trash badge count for Admin
+  if (isAdminActive) {
+    $("tab-trash-btn").textContent = trashItems.length ? `🗑️ Trash (${trashItems.length})` : "🗑️ Trash";
+  }
+
+  // KPI cards
+  const k = $("kpi");
+  k.textContent = "";
+  [
+    ["Total leads", rangedItems.length, "#2563eb"],
+    ["Follow-ups due", dueFollowUps.length, dueFollowUps.length ? "#dc2626" : "#64748b"],
+    ["Onboarded (Won)", won.length, "#16a34a"],
+    ["Conversion", conv + "%", "#a855f7"],
+    ["Capital in pipeline", fmt(sum(open, "capital")), "#f59e0b"],
+    ["Capital onboarded", fmt(sum(won, "capital")), "#0f766e"],
+    ["Fee collected", fmt(sum(won, "value")), "#06b6d4"]
+  ].forEach(([l, v, c]) => {
+    const d = mk("div", "card");
+    d.style.setProperty("--c", c);
+    d.append(mk("div", "kv", v), mk("div", "kl", l));
+    k.append(d);
+  });
+
+  // Charts (show helpful empty state instead of blank boxes)
+  if (!rangedItems.length) {
+    showChartEmpty("c1", "Abhi koi lead nahi hai — add hone par stage funnel dikhega.");
+    showChartEmpty("c2", "Abhi koi capital data nahi hai.");
+  } else {
+    renderChart("c1", {
+      type: "bar",
+      data: {
+        labels: STAGES,
+        datasets: [{ data: STAGES.map((s) => rangedItems.filter((p) => stg(p) === s).length), backgroundColor: SC, borderRadius: 6 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    const segTotals = SEG.map((g) => sum(rangedItems.filter((p) => p.segment === g), "capital"));
+    if (segTotals.some((v) => v > 0)) {
+      renderChart("c2", {
+        type: "doughnut",
+        data: { labels: SEG, datasets: [{ data: segTotals, backgroundColor: PAL }] },
+        options: { plugins: { legend: { position: "right", labels: { boxWidth: 10 } } } }
+      });
+    } else {
+      showChartEmpty("c2", "Capital amount add karein tab segment chart dikhega.");
+    }
+  }
+
+  if (isAdminActive) {
+    if (!empsAlpha.length) {
+      showChartEmpty("c3", "Employee leads aate hi comparison graph dikhega.");
+      showChartEmpty("c4", "Fee collected data aate hi chart dikhega.");
+    } else {
+      renderChart("c3", {
+        type: "bar",
+        data: {
+          labels: empsAlpha,
+          datasets: [
+            { label: "Leads", data: empsAlpha.map((e) => st[e].n), backgroundColor: "#38bdf8", borderRadius: 5 },
+            { label: "Won", data: empsAlpha.map((e) => st[e].won), backgroundColor: "#22c55e", borderRadius: 5 }
+          ]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      renderChart("c4", {
+        type: "bar",
+        data: {
+          labels: empsAlpha,
+          datasets: [{ label: "Fee collected", data: empsAlpha.map((e) => st[e].fee), backgroundColor: "#0f766e", borderRadius: 5 }]
+        },
+        options: { indexAxis: "y", plugins: { legend: { display: false } } }
+      });
+    }
+
+    const lb = $("lb");
+    lb.textContent = "";
+    if (!empsRanked.length) {
+      const tr = mk("tr");
+      const td = mk("td", "empty", "Is date range mein koi employee leads nahi hain.");
+      td.colSpan = 7;
+      tr.append(td);
+      lb.append(tr);
+    } else {
+      empsRanked.forEach((e, i) => {
+        const r = st[e];
+        const cv = r.n ? Math.round((r.won / r.n) * 100) : 0;
+        const tr = mk("tr");
+        const bt = mk("td");
+        const b = mk("div", "bar");
+        const f = mk("i");
+        f.style.width = cv + "%";
+        b.append(f);
+        bt.append(b, mk("span", "kl", cv + "%"));
+        tr.append(
+          mk("td", null, (["🥇 ", "🥈 ", "🥉 "][i] || "") + e),
+          mk("td", null, r.n),
+          mk("td", "up", r.won),
+          mk("td", "dn", r.lost),
+          bt,
+          mk("td", null, fmt(r.fee)),
+          mk("td", null, fmt(r.cap))
+        );
+        lb.append(tr);
+      });
+    }
+  }
+
+  // Employee filter dropdown (Admin)
+  const allEmpNames = [...new Set(items.map((p) => p.employee || p.ownerEmail || "Unknown"))].sort();
+  const fe = $("fe");
+  const curFe = fe.value;
+  fe.length = 1;
+  allEmpNames.forEach((e) => fe.add(new Option(e, e)));
+  fe.value = curFe;
+
+  // Leads table filters
+  const tb = $("tb");
+  tb.textContent = "";
+  const q = $("fq").value.trim().toLowerCase();
+  const fFollow = $("ff").value;
+  const fEmp = isAdminActive ? $("fe").value : "";
+  const fStage = $("fs").value;
+  const fSeg = $("fg").value;
+
+  const filtered = rangedItems
+    .filter((p) => {
+      if (fEmp && (p.employee || p.ownerEmail) !== fEmp) return false;
+      if (fStage && stg(p) !== fStage) return false;
+      if (fSeg && p.segment !== fSeg) return false;
+      if (fFollow) {
+        const fs = followUpStatus(p.followUp, stg(p));
+        if (fFollow === "overdue" && fs !== "overdue") return false;
+        if (fFollow === "today" && fs !== "today") return false;
+        if (fFollow === "upcoming" && !["today", "upcoming"].includes(fs)) return false;
+        if (fFollow === "none" && p.followUp) return false;
+      }
+      if (q) {
+        const hay = [
+          p.client, p.phone, p.segment, p.notes,
+          isAdminActive ? p.employee : "",
+          isAdminActive ? p.ownerEmail : ""
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => tsMillis(b.updatedAt) - tsMillis(a.updatedAt));
+
+  lastFilteredLeads = filtered;
+  $("leads-count").textContent = `Showing ${filtered.length} of ${items.length} active leads (${bounds.label})`;
+
+  if (!filtered.length) {
+    const tr = mk("tr");
+    const td = mk("td", "empty", items.length ? "Search / filter se match karti hui koi lead nahi mili." : "Abhi koi lead nahi hai. 'Add Lead' tab se apna pehla client add karein.");
+    td.colSpan = isAdminActive ? 11 : 10;
+    tr.append(td);
+    tb.append(tr);
+    return;
+  }
+
+  filtered.forEach((p) => {
+    const tr = mk("tr");
+    const stageVal = stg(p);
+    const sel = mk("select");
+    STAGES.forEach((s) => sel.add(new Option(s, s)));
+    sel.value = stageVal;
+    sel.setAttribute("aria-label", "Stage for " + p.client);
+    sel.addEventListener("change", () => {
+      const nextStage = sel.value;
+      updateLead(p.id, { stage: nextStage }, `Stage changed: ${stageVal} → ${nextStage}`);
+    });
+
+    const sd = mk("input");
+    sd.type = "date";
+    sd.value = p.startDate || "";
+    sd.setAttribute("aria-label", "Start date for " + p.client);
+    sd.addEventListener("change", () => updateLead(p.id, { startDate: sd.value }));
+
+    const fuWrap = mk("div");
+    const fu = mk("input");
+    fu.type = "date";
+    fu.value = p.followUp || "";
+    fu.setAttribute("aria-label", "Follow-up date for " + p.client);
+    fu.addEventListener("change", () => updateLead(p.id, { followUp: fu.value }, fu.value ? `Next follow-up set: ${fu.value}` : "Follow-up date cleared"));
+    fuWrap.append(fu);
+    const fStatus = followUpStatus(p.followUp, stageVal);
+    if (fStatus === "overdue") fuWrap.append(mk("div", "b due-over", "Overdue"));
+    else if (fStatus === "today") fuWrap.append(mk("div", "b due-today", "Today"));
+
+    const rm = mk("input");
+    rm.value = p.notes || "";
+    rm.placeholder = "Add remark";
+    rm.setAttribute("aria-label", "Remark for " + p.client);
+    rm.addEventListener("change", () => {
+      const v = rm.value.trim();
+      updateLead(p.id, { notes: v }, v ? "Remark: " + v : "");
+    });
+
+    // Actions: Edit, History Log, Soft Delete
+    const actWrap = mk("div", "act-row");
+    const edBtn = mk("button", "act-btn", "✏️ Edit");
+    edBtn.type = "button";
+    edBtn.setAttribute("aria-label", "Edit " + p.client);
+    edBtn.addEventListener("click", () => openEditDialog(p));
+
+    const logCount = Array.isArray(p.history) ? p.history.length : 0;
+    const histBtn = mk("button", "act-btn", logCount ? `🕒 Log (${logCount})` : "🕒 Log");
+    histBtn.type = "button";
+    histBtn.setAttribute("aria-label", "Call history for " + p.client);
+    histBtn.addEventListener("click", () => openHistoryDialog(p));
+
+    const x = mk("button", "x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "Move " + p.client + " to Trash");
+    x.title = "Move to Trash";
+    x.addEventListener("click", () => deleteLead(p.id));
+    actWrap.append(edBtn, histBtn, x);
+
+    const cell = (n) => { const t = mk("td"); t.append(n); return t; };
+    const empCell = mk("td", "ec");
+    empCell.append(mk("div", null, p.employee || "-"), mk("div", "kl", p.ownerEmail || ""));
+
+    const cn = mk("td");
+    cn.append(mk("b", null, p.client), mk("div", "kl", p.phone || ""));
+    const ph10 = normPhone10(p.phone);
+    if (ph10) {
+      const ql = mk("div", "quick-links");
+      const callA = mk("a", "qlink", "📞 Call");
+      callA.href = "tel:+91" + ph10;
+      const waText = encodeURIComponent(`Namaste ${p.client} ji, ${p.employee || "our team"} se follow-up ke liye message kar rahe hain regarding ${p.segment || "research advisory"}. Kya abhi baat ho sakti hai?`);
+      const waA = mk("a", "qlink wa", "💬 WhatsApp");
+      waA.href = `https://wa.me/91${ph10}?text=${waText}`;
+      waA.target = "_blank";
+      waA.rel = "noopener noreferrer";
+      ql.append(callA, waA);
+      cn.append(ql);
+    }
+
+    tr.append(
+      mk("td", null, dt(p.updatedAt)),
+      empCell,
+      cn,
+      cell(mk("span", "b", p.segment || "-")),
+      mk("td", null, fmt(p.capital)),
+      mk("td", null, fmt(p.value)),
+      cell(sel),
+      cell(sd),
+      cell(fuWrap),
+      cell(rm),
+      cell(actWrap)
+    );
+    tb.append(tr);
+  });
+}
+
+// Clear sensitive data on sign-out
+function clearSessionData() {
+  if (sbChannel && sb) {
+    try { sb.removeChannel(sbChannel); } catch (e) {}
+    sbChannel = null;
+  }
+  currentUser = null;
+  currentProfileName = "";
+  isAdminEmail = false;
+  isAdminActive = false;
+  isAccountBlocked = false;
+  isAccountPending = false;
+  activeTargetUser = null;
+  activeEditLead = null;
+  activeHistoryLead = null;
+  allLoadedItems = [];
+  items = [];
+  trashItems = [];
+  lastFilteredLeads = [];
+  usersList = [];
+  $("tb").textContent = "";
+  $("trash-tb").textContent = "";
+  $("team-tb").textContent = "";
+  $("lb").textContent = "";
+  $("kpi").textContent = "";
+  $("en").textContent = "";
+  $("blocked-banner").hidden = true;
+  $("pending-banner").hidden = true;
+  $("tabs").hidden = false;
+  setNote("");
+  setTeamNote("");
+  setTrashNote("");
+  destroyCharts();
+}
+
+// Admin Trash & Recovery
+function renderTrash() {
+  const tb = $("trash-tb");
+  if (!tb || !isAdminActive) return;
+  tb.textContent = "";
+  $("tab-trash-btn").textContent = trashItems.length ? `🗑️ Trash (${trashItems.length})` : "🗑️ Trash";
+
+  const sorted = [...trashItems].sort((a, b) => tsMillis(b.deletedAt) - tsMillis(a.deletedAt));
+  if (!sorted.length) {
+    const tr = mk("tr");
+    const td = mk("td", "empty", "Trash khaali hai.");
+    td.colSpan = 7;
+    tr.append(td);
+    tb.append(tr);
+    return;
+  }
+
+  sorted.forEach((p) => {
+    const tr = mk("tr");
+    const cn = mk("td");
+    cn.append(mk("b", null, p.client), mk("div", "kl", p.phone || ""));
+
+    const segSt = mk("td");
+    segSt.append(mk("span", "b", p.segment || "-"), mk("div", "kl", stg(p)));
+
+    const money = mk("td");
+    money.append(mk("div", null, fmt(p.capital)), mk("div", "kl", "Fee: " + fmt(p.value)));
+
+    const actCell = mk("td");
+    const acts = mk("div", "act-row");
+    const restBtn = mk("button", "act-btn safe", "↩️ Restore");
+    restBtn.type = "button";
+    restBtn.addEventListener("click", () => restoreLead(p.id));
+    const permBtn = mk("button", "act-btn danger", "Delete Forever");
+    permBtn.type = "button";
+    permBtn.addEventListener("click", () => permanentDeleteLead(p.id, p.client));
+    acts.append(restBtn, permBtn);
+    actCell.append(acts);
+
+    tr.append(
+      mk("td", null, fmtDateTime(tsMillis(p.deletedAt))),
+      mk("td", null, p.deletedBy || "-"),
+      mk("td", null, p.employee || p.ownerEmail || "-"),
+      cn,
+      segSt,
+      money,
+      actCell
+    );
+    tb.append(tr);
+  });
+}
+
+// Edit & History Dialogs
+function openEditDialog(p) {
+  activeEditLead = p;
+  $("dlg-edit-sub").textContent = `${p.client}${p.employee ? " — " + p.employee : ""}`;
+  $("ed-cl").value = p.client || "";
+  $("ed-ph").value = p.phone || "";
+  $("ed-cap").value = p.capital || "";
+  $("ed-val").value = p.value || "";
+  $("ed-sg").value = p.segment || SEG[0];
+  $("ed-st").value = stg(p);
+  $("ed-sd").value = p.startDate || "";
+  $("ed-fu").value = p.followUp || "";
+  $("ed-nt").value = p.notes || "";
+  $("dlg-edit").showModal();
+}
+
+function renderHistoryList(lead) {
+  const ul = $("hist-list");
+  ul.textContent = "";
+  const list = Array.isArray(lead.history) ? [...lead.history].sort((a, b) => (b.at || 0) - (a.at || 0)) : [];
+  if (!list.length) {
+    ul.append(mk("li", "hist-empty", "Abhi koi call ya follow-up log nahi hai. Neeche pehli entry add karein."));
+    return;
+  }
+  list.forEach((h) => {
+    const li = mk("li", "hist-item");
+    li.append(mk("div", "hist-meta", `${fmtDateTime(h.at)} • ${h.by || "User"}`), mk("div", null, h.text || ""));
+    ul.append(li);
+  });
+}
+
+function openHistoryDialog(p) {
+  activeHistoryLead = p;
+  $("dlg-hist-sub").textContent = `${p.client}${p.phone ? " (" + p.phone + ")" : ""}`;
+  $("hist-note").value = "";
+  renderHistoryList(p);
+  $("dlg-history").showModal();
+}
+
+// Admin Team & Access Management
+function renderTeam() {
+  const tb = $("team-tb");
+  if (!tb || !isAdminActive) return;
+  tb.textContent = "";
+
+  const sorted = [...usersList].sort((a, b) => {
+    const aSelf = a.uid === currentUser?.uid ? -1 : 0;
+    const bSelf = b.uid === currentUser?.uid ? -1 : 0;
+    if (aSelf !== bSelf) return aSelf - bSelf;
+    return (a.name || a.email).localeCompare(b.name || b.email);
+  });
+
+  if (!sorted.length) {
+    const tr = mk("tr");
+    const td = mk("td", "empty", "Abhi koi employee registered nahi hai.");
+    td.colSpan = 4;
+    tr.append(td);
+    tb.append(tr);
+    return;
+  }
+
+  sorted.forEach((u) => {
+    const tr = mk("tr");
+    const isSelf = u.uid === currentUser?.uid;
+    const leadCount = items.filter((l) => l.ownerUid === u.uid).length;
+
+    const empCell = mk("td");
+    empCell.append(mk("b", null, (u.name || "Unnamed") + (isSelf ? " (Admin / You)" : "")), mk("div", "kl", u.email));
+
+    const stCell = mk("td");
+    const isPending = !isSelf && !u.disabled && u.approved === false;
+    const stBadge = u.disabled
+      ? mk("span", "b blk", "Blocked")
+      : (isPending ? mk("span", "b pend", "Pending Approval") : mk("span", "b ok", "Active"));
+    stCell.append(stBadge);
+
+    const cntCell = mk("td", null, String(leadCount));
+
+    const actCell = mk("td");
+    const acts = mk("div", "act-row");
+
+    if (isSelf) {
+      acts.append(mk("span", "kl", "Protected Admin account"));
+    } else {
+      if (isPending) {
+        const appBtn = mk("button", "act-btn safe", "✅ Approve");
+        appBtn.type = "button";
+        appBtn.addEventListener("click", () => approveEmployee(u));
+        acts.append(appBtn);
+      }
+
+      const pwBtn = mk("button", "act-btn", "🔑 Password");
+      pwBtn.type = "button";
+      pwBtn.addEventListener("click", () => openPasswordDialog(u));
+      acts.append(pwBtn);
+
+      const blkBtn = mk("button", u.disabled ? "act-btn safe" : "act-btn danger", u.disabled ? "✅ Unblock" : "🚫 Block Access");
+      blkBtn.type = "button";
+      blkBtn.addEventListener("click", () => toggleEmployeeBlock(u));
+      acts.append(blkBtn);
+
+      if (leadCount > 0) {
+        const trBtn = mk("button", "act-btn", "🔄 Transfer Leads");
+        trBtn.type = "button";
+        trBtn.addEventListener("click", () => openTransferDialog(u, leadCount));
+        acts.append(trBtn);
+      }
+    }
+
+    actCell.append(acts);
+    tr.append(empCell, stCell, cntCell, actCell);
+    tb.append(tr);
+  });
+}
+
+function openPasswordDialog(userObj) {
+  activeTargetUser = userObj;
+  $("dlg-pw-sub").textContent = `${userObj.name || "Employee"} (${userObj.email})`;
+  $("dlg-pw-local").hidden = configured;
+  $("dlg-pw-cloud").hidden = !configured;
+  $("admin-new-pw").value = "";
+  $("dlg-password").showModal();
+}
+
+function openTransferDialog(userObj, leadCount) {
+  activeTargetUser = userObj;
+  $("dlg-tr-sub").textContent = `${userObj.name} (${userObj.email}) ki sabhi ${leadCount} leads aur follow-ups kisko assign karni hain?`;
+  const sel = $("transfer-to");
+  sel.textContent = "";
+  sel.add(new Option(`Myself — Admin (${currentProfileName || currentUser.email})`, currentUser.uid));
+  usersList
+    .filter((u) => u.uid !== userObj.uid && u.uid !== currentUser.uid && !u.disabled)
+    .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
+    .forEach((u) => sel.add(new Option(`${u.name || u.email} (${u.email})`, u.uid)));
+  $("dlg-transfer").showModal();
+}
+
+// Reset returnValue on native dialog close per best practice
+["dlg-password", "dlg-transfer", "dlg-edit", "dlg-history"].forEach((id) => {
+  $(id).addEventListener("close", () => {
+    $(id).returnValue = "";
+  });
+});
+$("dlg-pw-cancel-local").addEventListener("click", () => $("dlg-password").close());
+$("dlg-tr-cancel").addEventListener("click", () => $("dlg-transfer").close());
+$("dlg-edit-cancel").addEventListener("click", () => $("dlg-edit").close());
+$("dlg-hist-cancel").addEventListener("click", () => $("dlg-history").close());
+
+async function approveEmployee(userObj) {
+  if (!configured) {
+    const allUsers = readDemo(DEMO_USERS_KEY, []);
+    const rec = allUsers.find((u) => u.uid === userObj.uid);
+    if (!rec) return;
+    rec.approved = true;
+    rec.disabled = false;
+    writeDemo(DEMO_USERS_KEY, allUsers);
+    refreshDemoState();
+    setTeamNote(`✅ ${rec.name} approve ho gaye hain. Ab yeh login karke apne clients manage kar sakte hain.`);
+    return;
+  }
+  try {
+    const { error } = await sb
+      .from("profiles")
+      .update({ approved: true, disabled: false, updated_at: Date.now() })
+      .eq("id", userObj.uid);
+    if (error) throw error;
+    await loadCloudData();
+    setTeamNote(`✅ ${userObj.name} approved.`);
+  } catch (err) {
+    setTeamNote("Approve failed: " + (err.message || err.code), true);
+  }
+}
+
+$("form-edit-lead").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!activeEditLead) return;
+  const newPhone = $("ed-ph").value.trim();
+  const dup = findDuplicateLead(newPhone, activeEditLead.id);
+  if (dup) {
+    const msg = dup.ownerUid === currentUser.uid || isAdminActive
+      ? `Warning: Yeh phone number pehle se "${dup.client}" (${dup.employee || "your lead"}) mein saved hai. Phir bhi save karein?`
+      : "Warning: Yeh phone number pehle se kisi aur employee ke paas registered hai. Phir bhi save karein?";
+    if (!confirm(msg)) return;
+  }
+  const btn = $("btn-edit-save");
+  btn.disabled = true;
+  try {
+    const oldStage = stg(activeEditLead);
+    const newStage = $("ed-st").value;
+    const histMsg = oldStage !== newStage
+      ? `Lead edited (Stage: ${oldStage} → ${newStage})`
+      : "Lead details updated";
+    await updateLead(activeEditLead.id, {
+      client: $("ed-cl").value.trim(),
+      phone: newPhone,
+      capital: +$("ed-cap").value || 0,
+      value: +$("ed-val").value || 0,
+      segment: $("ed-sg").value,
+      stage: newStage,
+      startDate: $("ed-sd").value,
+      followUp: $("ed-fu").value,
+      notes: $("ed-nt").value.trim()
+    }, histMsg);
+    $("dlg-edit").close();
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("form-history").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!activeHistoryLead) return;
+  const txt = $("hist-note").value.trim();
+  if (!txt) return;
+  const btn = $("btn-hist-save");
+  btn.disabled = true;
+  try {
+    const updated = await updateLead(activeHistoryLead.id, { notes: txt }, txt);
+    if (updated) {
+      activeHistoryLead = updated;
+      renderHistoryList(updated);
+      $("hist-note").value = "";
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("form-admin-pw").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (configured || !activeTargetUser) return;
+  const newPw = $("admin-new-pw").value;
+  if (newPw.length < 8) {
+    setTeamNote("Password kam se kam 8 characters ka hona chahiye.", true);
+    return;
+  }
+  const allUsers = readDemo(DEMO_USERS_KEY, []);
+  const rec = allUsers.find((u) => u.uid === activeTargetUser.uid);
+  if (!rec) return;
+  rec.passHash = await hashDemoPassword(rec.email, newPw);
+  writeDemo(DEMO_USERS_KEY, allUsers);
+  $("admin-new-pw").value = "";
+  $("dlg-password").close();
+  setTeamNote(`✓ ${rec.name} (${rec.email}) ka password update ho gaya. Purane password se ab login nahi hoga.`);
+});
+
+$("dlg-pw-send-reset").addEventListener("click", async () => {
+  if (!configured || !activeTargetUser || !sb) return;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(activeTargetUser.email, {
+      redirectTo: window.location.origin
+    });
+    if (error) throw error;
+    $("dlg-password").close();
+    setTeamNote(`Password reset email bhej diya gaya hai (${activeTargetUser.email}). Note: personal Gmail ke liye Block Access zaroor lagayein.`);
+  } catch (err) {
+    setTeamNote("Reset email error: " + friendlyAuthError(err), true);
+  }
+});
+
+async function toggleEmployeeBlock(userObj) {
+  const nextBlocked = !userObj.disabled;
+  const msg = nextBlocked
+    ? `${userObj.name} (${userObj.email}) ka access block karein?\n\nIske baad yeh employee kahin se bhi login karke clients/follow-ups nahi dekh payega.`
+    : `${userObj.name} (${userObj.email}) ka access wapas chalu karein?`;
+  if (!confirm(msg)) return;
+
+  if (!configured) {
+    const allUsers = readDemo(DEMO_USERS_KEY, []);
+    const rec = allUsers.find((u) => u.uid === userObj.uid);
+    if (!rec) return;
+    rec.disabled = nextBlocked;
+    writeDemo(DEMO_USERS_KEY, allUsers);
+    refreshDemoState();
+    setTeamNote(nextBlocked ? `🚫 ${rec.name} blocked. Ab yeh login nahi kar payega.` : `✅ ${rec.name} ka access wapas chalu ho gaya.`);
+    return;
+  }
+
+  try {
+    const { error } = await sb
+      .from("profiles")
+      .update({ disabled: nextBlocked, updated_at: Date.now() })
+      .eq("id", userObj.uid);
+    if (error) throw error;
+    await loadCloudData();
+    setTeamNote(nextBlocked ? `🚫 ${userObj.name} blocked server-side.` : `✅ ${userObj.name} unblocked.`);
+  } catch (err) {
+    setTeamNote("Action failed: " + (err.message || err.code), true);
+  }
+}
+
+$("form-transfer").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!activeTargetUser || !isAdminActive) return;
+  const toUid = $("transfer-to").value;
+  let toEmail = currentUser.email.toLowerCase();
+  let toName = currentProfileName || currentUser.email;
+  if (toUid !== currentUser.uid) {
+    const target = usersList.find((u) => u.uid === toUid);
+    if (!target) return;
+    toEmail = target.email.toLowerCase();
+    toName = target.name || target.email;
+  }
+
+  const fromUser = activeTargetUser;
+  const toMove = items.filter((l) => l.ownerUid === fromUser.uid);
+  if (!toMove.length) {
+    $("dlg-transfer").close();
+    return;
+  }
+
+  const btn = $("btn-transfer-go");
+  btn.disabled = true;
+  try {
+    const now = Date.now();
+    if (!configured) {
+      const allLeads = readDemo(DEMO_LEADS_KEY, []);
+      allLeads.forEach((l) => {
+        if (l.ownerUid === fromUser.uid) {
+          l.ownerUid = toUid;
+          l.ownerEmail = toEmail;
+          l.employee = toName;
+          l.updatedAt = now;
+        }
+      });
+      writeDemo(DEMO_LEADS_KEY, allLeads);
+      refreshDemoState();
+    } else {
+      const { error } = await sb
+        .from("leads")
+        .update({
+          owner_uid: toUid,
+          owner_email: toEmail,
+          employee: toName,
+          updated_at: now
+        })
+        .eq("owner_uid", fromUser.uid)
+        .eq("deleted", false);
+      if (error) throw error;
+      await loadCloudData();
+    }
+    $("dlg-transfer").close();
+    setTeamNote(`✓ ${toMove.length} leads ${fromUser.name} se ${toName} ko transfer ho gayi.`);
+  } catch (err) {
+    setTeamNote("Transfer failed: " + (err.message || err.code), true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Supabase / Demo operations
+async function updateLead(id, patch, historyText = "") {
+  if (!currentUser) return null;
+  const now = Date.now();
+  const baseLead = items.find((l) => l.id === id);
+  const existingHist = baseLead && Array.isArray(baseLead.history) ? baseLead.history : [];
+  const nextHist = historyText
+    ? [...existingHist, makeHistoryEntry(historyText)].slice(-100)
+    : existingHist;
+  const fullPatch = historyText
+    ? { ...patch, history: nextHist, updatedAt: now }
+    : { ...patch, updatedAt: now };
+
+  if (!configured) {
+    const allLeads = readDemo(DEMO_LEADS_KEY, []);
+    const target = allLeads.find((l) => l.id === id);
+    if (!target) return null;
+    if (!isAdminActive && target.ownerUid !== currentUser.uid) {
+      setNote("Permission denied: yeh lead aapki nahi hai.", true);
+      return null;
+    }
+    const targetHist = Array.isArray(target.history) ? target.history : [];
+    Object.assign(target, patch, { updatedAt: now });
+    if (historyText) {
+      target.history = [...targetHist, makeHistoryEntry(historyText)].slice(-100);
+    }
+    writeDemo(DEMO_LEADS_KEY, allLeads);
+    refreshDemoState();
+    setNote("Updated ✓ (Local Test Mode)");
+    return target;
+  }
+  if (!sb) return null;
+  try {
+    const { data, error } = await sb
+      .from("leads")
+      .update(mapLeadPatchToDb(fullPatch))
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    await loadCloudData();
+    setNote("Updated ✓");
+    return data ? mapLeadFromDb(data) : null;
+  } catch (err) {
+    setNote("Update failed: " + (err.message || err.code), true);
+    return null;
+  }
+}
+
+// Soft Delete -> moves lead to Admin Trash instead of wiping data permanently
+async function deleteLead(id) {
+  if (!currentUser) return;
+  if (!confirm("Is client lead ko Trash mein move karein? (Admin baad mein Restore kar sakta hai.)")) return;
+  const now = Date.now();
+  const patch = {
+    deleted: true,
+    deletedAt: now,
+    deletedBy: currentUser.email.toLowerCase(),
+    updatedAt: now
+  };
+  if (!configured) {
+    const allLeads = readDemo(DEMO_LEADS_KEY, []);
+    const target = allLeads.find((l) => l.id === id);
+    if (!target) return;
+    if (!isAdminActive && target.ownerUid !== currentUser.uid) {
+      setNote("Permission denied: yeh lead aapki nahi hai.", true);
+      return;
+    }
+    Object.assign(target, patch);
+    writeDemo(DEMO_LEADS_KEY, allLeads);
+    refreshDemoState();
+    setNote("Lead Trash mein move ho gayi ✓ (Local Test Mode)");
+    return;
+  }
+  if (!sb) return;
+  try {
+    const { error } = await sb
+      .from("leads")
+      .update(mapLeadPatchToDb(patch))
+      .eq("id", id);
+    if (error) throw error;
+    await loadCloudData();
+    setNote("Lead Trash mein move ho gayi ✓");
+  } catch (err) {
+    setNote("Delete failed: " + (err.message || err.code), true);
+  }
+}
+
+async function restoreLead(id) {
+  if (!isAdminActive) return;
+  const now = Date.now();
+  const patch = { deleted: false, deletedAt: null, deletedBy: "", updatedAt: now };
+  if (!configured) {
+    const allLeads = readDemo(DEMO_LEADS_KEY, []);
+    const target = allLeads.find((l) => l.id === id);
+    if (!target) return;
+    Object.assign(target, patch);
+    writeDemo(DEMO_LEADS_KEY, allLeads);
+    refreshDemoState();
+    setTrashNote(`↩️ "${target.client}" wapas active leads mein restore ho gayi.`);
+    return;
+  }
+  try {
+    const { error } = await sb
+      .from("leads")
+      .update(mapLeadPatchToDb(patch))
+      .eq("id", id);
+    if (error) throw error;
+    await loadCloudData();
+    setTrashNote("↩️ Lead restore ho gayi.");
+  } catch (err) {
+    setTrashNote("Restore failed: " + (err.message || err.code), true);
+  }
+}
+
+async function permanentDeleteLead(id, clientName) {
+  if (!isAdminActive) return;
+  if (!confirm(`"${clientName}" ko PERMANENTLY delete karein?\n\nYeh data wapas recover nahi hoga!`)) return;
+  if (!configured) {
+    const allLeads = readDemo(DEMO_LEADS_KEY, []);
+    writeDemo(DEMO_LEADS_KEY, allLeads.filter((l) => l.id !== id));
+    refreshDemoState();
+    setTrashNote(`🗑️ "${clientName}" permanently delete ho gayi.`);
+    return;
+  }
+  try {
+    const { error } = await sb.from("leads").delete().eq("id", id);
+    if (error) throw error;
+    await loadCloudData();
+    setTrashNote(`🗑️ "${clientName}" permanently delete ho gayi.`);
+  } catch (err) {
+    setTrashNote("Permanent delete failed: " + (err.message || err.code), true);
+  }
+}
+
+$("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!currentUser) return;
+  if (configured && !sb) return;
+
+  const phoneVal = $("ph").value.trim();
+  const dup = findDuplicateLead(phoneVal);
+  if (dup) {
+    const msg = dup.ownerUid === currentUser.uid || isAdminActive
+      ? `Warning: Yeh phone number pehle se "${dup.client}" (${dup.employee || "existing lead"}) mein registered hai.\n\nPhir bhi nayi lead add karein?`
+      : "Warning: Yeh phone number pehle se kisi aur employee ke paas registered hai.\n\nPhir bhi nayi lead add karein?";
+    if (!confirm(msg)) return;
+  }
+
+  const btn = $("btn-save-lead");
+  btn.disabled = true;
+
+  try {
+    let ownerUid = currentUser.uid;
+    let ownerEmail = currentUser.email.toLowerCase();
+    let employee = currentProfileName || currentUser.displayName || currentUser.email;
+
+    if (isAdminActive) {
+      const picked = $("en").value;
+      if (picked === "__o") {
+        employee = $("eo").value.trim();
+        if (!employee) {
+          setNote("Please enter employee name.", true);
+          $("eo").focus();
+          return;
+        }
+      } else if (picked && picked !== currentUser.uid) {
+        const match = usersList.find((u) => u.uid === picked);
+        if (match) {
+          ownerUid = match.uid;
+          ownerEmail = match.email.toLowerCase();
+          employee = match.name || match.email;
+        }
+      }
+    }
+
+    const now = Date.now();
+    const noteText = $("nt").value.trim();
+    const initHistory = [makeHistoryEntry(noteText ? `Lead added — ${noteText}` : `Lead added (${$("st").value})`)];
+    const payload = {
+      ownerUid,
+      ownerEmail,
+      employee,
+      client: $("cl").value.trim(),
+      phone: phoneVal,
+      capital: +$("cap").value || 0,
+      segment: $("sg").value,
+      startDate: $("sd").value,
+      value: +$("val").value || 0,
+      stage: $("st").value,
+      followUp: $("fu").value,
+      notes: noteText,
+      history: initHistory,
+      deleted: false,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    if (!configured) {
+      const allLeads = readDemo(DEMO_LEADS_KEY, []);
+      allLeads.push({
+        id: "demo_" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+        ...payload
+      });
+      writeDemo(DEMO_LEADS_KEY, allLeads);
+      refreshDemoState();
+    } else {
+      const { error } = await sb.from("leads").insert(mapLeadPatchToDb(payload));
+      if (error) throw error;
+      await loadCloudData();
+    }
+
+    ["cl", "ph", "cap", "sd", "val", "fu", "nt", "eo"].forEach((id) => { $(id).value = ""; });
+    showEo();
+    setNote("Lead saved ✓ (" + employee + ")" + (configured ? "" : " — Local Test Mode"));
+  } catch (err) {
+    setNote("Could not save lead: " + (err.message || err.code), true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+["fe", "ff", "fs", "fg", "fm", "f-from", "f-to"].forEach((id) => {
+  $(id).addEventListener("change", render);
+});
+$("fq").addEventListener("input", render);
+$("btn-export-csv").addEventListener("click", () => exportLeadsCsv(lastFilteredLeads));
+$("btn-export-csv-dash").addEventListener("click", () => exportLeadsCsv(lastFilteredLeads));
+
+// Load Supabase data scoped strictly by RLS + current role
+async function loadCloudData() {
+  if (!configured || !sb || !currentUser) return;
+  if (isAccountBlocked || isAccountPending) {
+    allLoadedItems = [];
+    splitLoadedItems();
+    render();
+    return;
+  }
+  if (isAdminEmail && !currentUser.emailVerified) {
+    allLoadedItems = [];
+    splitLoadedItems();
+    usersList = [];
+    render();
+    setNote("Admin email confirm hone ke baad sabhi employees ka data dikhega.");
+    return;
+  }
+
+  try {
+    const leadsRes = await sb
+      .from("leads")
+      .select("*")
+      .order("updated_at", { ascending: false });
+    if (leadsRes.error) throw leadsRes.error;
+    allLoadedItems = (leadsRes.data || []).map(mapLeadFromDb);
+    splitLoadedItems();
+
+    if (isAdminActive) {
+      const profRes = await sb.from("profiles").select("*");
+      if (!profRes.error) {
+        usersList = (profRes.data || []).map(mapProfileFromDb);
+        populateEmployeeSelect();
+      }
+      renderTeam();
+      renderTrash();
+    }
+    render();
+  } catch (err) {
+    setNote("Could not load leads: " + (err.message || err.code), true);
+  }
+}
+
+// Start real-time Supabase listeners
+function startSubscriptions() {
+  if (!configured || !sb || !currentUser) return;
+  if (sbChannel) {
+    try { sb.removeChannel(sbChannel); } catch (e) {}
+    sbChannel = null;
+  }
+
+  loadCloudData();
+
+  sbChannel = sb
+    .channel("ra-sales-live-" + currentUser.uid)
+    .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => {
+      loadCloudData();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async () => {
+      if (!isAdminActive) {
+        const prevBlocked = isAccountBlocked;
+        const prevPending = isAccountPending;
+        await ensureUserProfile(currentUser);
+        if (prevBlocked !== isAccountBlocked || prevPending !== isAccountPending) {
+          paintRole();
+          if (!isAccountBlocked && !isAccountPending) {
+            tab("leads");
+          }
+        }
+      }
+      loadCloudData();
+    })
+    .subscribe();
+}
+
+async function ensureUserProfile(user, explicitName) {
+  try {
+    const { data, error } = await sb
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id || user.uid)
+      .maybeSingle();
+    if (!error && data) {
+      currentProfileName = data.name || explicitName || user.user_metadata?.name || user.email;
+      isAccountBlocked = !isAdminActive && data.disabled === true;
+      isAccountPending = !isAdminActive && !isAccountBlocked && data.approved === false;
+    } else {
+      currentProfileName = explicitName || user.user_metadata?.name || (user.email || "").split("@")[0];
+      isAccountBlocked = false;
+      isAccountPending = !isAdminEmail;
+    }
+  } catch (err) {
+    currentProfileName = explicitName || user.user_metadata?.name || (user.email || "").split("@")[0];
+    isAccountBlocked = false;
+    isAccountPending = !isAdminEmail;
+  }
+}
+
+async function applySupabaseUser(user) {
+  $("auth-loading").hidden = true;
+  if (isRecoveryMode) return;
+
+  if (!user) {
+    clearSessionData();
+    $("app-view").hidden = true;
+    $("auth-view").hidden = false;
+    $("auth-card").hidden = false;
+    return;
+  }
+
+  const email = (user.email || "").toLowerCase();
+  const verified = Boolean(user.email_confirmed_at);
+  currentUser = {
+    uid: user.id,
+    id: user.id,
+    email,
+    displayName: user.user_metadata?.name || email.split("@")[0],
+    emailVerified: verified,
+    user_metadata: user.user_metadata || {}
+  };
+  isAdminEmail = email === ADMIN_EMAIL.trim().toLowerCase();
+  isAdminActive = isAdminEmail && verified;
+
+  await ensureUserProfile(currentUser);
+  $("auth-view").hidden = true;
+  $("app-view").hidden = false;
+  paintRole();
+  render();
+  if (!isAccountBlocked && !isAccountPending) {
+    tab(isAdminActive ? "dash" : "leads");
+  }
+  startSubscriptions();
+}
+
+// Auth form handlers
+$("form-signin").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("btn-signin");
+  btn.disabled = true;
+  clearAuthMsg();
+  const email = $("login-email").value.trim().toLowerCase();
+  const password = $("login-password").value;
+
+  if (!configured) {
+    try {
+      const users = readDemo(DEMO_USERS_KEY, []);
+      const userRec = users.find((u) => u.email.toLowerCase() === email);
+      if (!userRec) {
+        showAuthMsg("Is Gmail ka account abhi nahi bana hai. Pehle 'Create Account' tab se account banayein.", "err");
+        return;
+      }
+      const passHash = await hashDemoPassword(email, password);
+      if (userRec.passHash !== passHash) {
+        showAuthMsg("Password galat hai. Please dobara check karein.", "err");
+        return;
+      }
+      if (email !== effectiveAdminEmail && userRec.disabled) {
+        showAuthMsg("Aapka account Admin ne deactivate/block kar diya hai. Company Admin se contact karein.", "err");
+        return;
+      }
+      $("login-password").value = "";
+      enterDemoSession(userRec);
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    $("login-password").value = "";
+    if (data && data.user) await applySupabaseUser(data.user);
+  } catch (err) {
+    showAuthMsg(friendlyAuthError(err), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("form-signup").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("btn-signup");
+  btn.disabled = true;
+  clearAuthMsg();
+  const fullName = $("signup-name").value.trim();
+  const email = $("signup-email").value.trim().toLowerCase();
+  const password = $("signup-password").value;
+
+  if (!configured) {
+    try {
+      const users = readDemo(DEMO_USERS_KEY, []);
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        showAuthMsg("Yeh Gmail pehle se registered hai. Sign In tab se login karein.", "err");
+        return;
+      }
+      const passHash = await hashDemoPassword(email, password);
+      const userRec = {
+        uid: "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: fullName,
+        email,
+        passHash,
+        disabled: false,
+        approved: email === effectiveAdminEmail,
+        createdAt: Date.now()
+      };
+      users.push(userRec);
+      writeDemo(DEMO_USERS_KEY, users);
+      $("signup-password").value = "";
+      $("signup-name").value = "";
+      $("signup-email").value = "";
+      enterDemoSession(userRec);
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { name: fullName },
+        emailRedirectTo: window.location.origin
+      }
+    });
+    if (error) throw error;
+    $("signup-password").value = "";
+    if (data && data.session && data.user) {
+      await applySupabaseUser(data.user);
+    } else {
+      setAuthMode("signin", false);
+      showAuthMsg("Account ban gaya ✓! Apna Gmail inbox check karein aur confirmation link par click karke Sign In karein.", "ok");
+    }
+  } catch (err) {
+    showAuthMsg(friendlyAuthError(err), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("form-reset").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!configured) {
+    showAuthMsg("Local Test Mode mein email reset link nahi jata. Real Supabase connect hone ke baad Gmail par reset link aayega.", "warn");
+    return;
+  }
+  const btn = $("btn-reset");
+  btn.disabled = true;
+  clearAuthMsg();
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail($("reset-email").value.trim(), {
+      redirectTo: window.location.origin
+    });
+    if (error) throw error;
+    showAuthMsg("Password reset link aapke Gmail par bhej diya gaya hai. Spam folder bhi check karein.", "ok");
+  } catch (err) {
+    showAuthMsg(friendlyAuthError(err), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("form-recover").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!configured || !sb) return;
+  const btn = $("btn-recover");
+  btn.disabled = true;
+  clearAuthMsg();
+  try {
+    const { data, error } = await sb.auth.updateUser({ password: $("recover-password").value });
+    if (error) throw error;
+    $("recover-password").value = "";
+    isRecoveryMode = false;
+    if (data && data.user) {
+      await applySupabaseUser(data.user);
+    } else {
+      setAuthMode("signin");
+      showAuthMsg("Naya password save ho gaya ✓. Ab Sign In karein.", "ok");
+    }
+  } catch (err) {
+    showAuthMsg(friendlyAuthError(err), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("btn-logout").addEventListener("click", async () => {
+  if (!configured) {
+    try { localStorage.removeItem(DEMO_SESSION_KEY); } catch (e) {}
+    clearSessionData();
+    $("app-view").hidden = true;
+    $("auth-view").hidden = false;
+    $("auth-card").hidden = false;
+    setAuthMode("signin", false);
+    $("login-email").focus();
+    return;
+  }
+  if (!sb) return;
+  try {
+    await sb.auth.signOut();
+  } finally {
+    clearSessionData();
+    $("app-view").hidden = true;
+    $("auth-view").hidden = false;
+    $("auth-card").hidden = false;
+    setAuthMode("signin", false);
+    $("login-email").focus();
+  }
+});
+
+$("btn-send-verify").addEventListener("click", async () => {
+  if (!currentUser || !sb) return;
+  try {
+    const { error } = await sb.auth.resend({
+      type: "signup",
+      email: currentUser.email,
+      options: { emailRedirectTo: window.location.origin }
+    });
+    if (error) throw error;
+    setNote("Verification email bhej diya gaya hai (" + currentUser.email + "). Inbox check karein.");
+  } catch (err) {
+    setNote("Verification email error: " + friendlyAuthError(err), true);
+  }
+});
+
+$("btn-refresh-verify").addEventListener("click", async () => {
+  if (!sb) return;
+  try {
+    await sb.auth.refreshSession();
+    const { data, error } = await sb.auth.getUser();
+    if (error) throw error;
+    if (data && data.user) {
+      await applySupabaseUser(data.user);
+      if (isAdminActive) {
+        setNote("Admin Gmail verified ✓");
+      } else {
+        setNote("Email abhi verified nahi hui hai. Inbox link par click karke dobara Refresh karein.", true);
+      }
+    }
+  } catch (err) {
+    setNote("Refresh failed: " + friendlyAuthError(err), true);
+  }
+});
+
+// Boot
+async function boot() {
+  if (!configured) {
+    const alert = $("setup-alert");
+    alert.textContent = "";
+    alert.append(
+      mk("strong", null, "Local Test Mode ON: "),
+      "Abhi aap Create Account / Sign In aur employee vs admin privacy isi browser mein test kar sakte hain. Admin test ke liye ",
+      mk("code", null, effectiveAdminEmail),
+      " se Create Account banayein. Real multi-device login ke liye ",
+      mk("code", null, "supabase-config.js"),
+      " mein SUPABASE_URL aur SUPABASE_ANON_KEY paste karein."
+    );
+    alert.hidden = false;
+
+    const saved = readDemo(DEMO_SESSION_KEY, null);
+    if (saved && saved.uid) {
+      const users = readDemo(DEMO_USERS_KEY, []);
+      const userRec = users.find((u) => u.uid === saved.uid);
+      if (userRec && (userRec.email.toLowerCase() === effectiveAdminEmail || !userRec.disabled)) {
+        $("auth-loading").hidden = true;
+        enterDemoSession(userRec);
+        return;
+      }
+      try { localStorage.removeItem(DEMO_SESSION_KEY); } catch (e) {}
+    }
+
+    $("auth-loading").hidden = true;
+    $("auth-card").hidden = false;
+    return;
+  }
+
+  $("auth-card").hidden = true;
+  $("auth-loading").hidden = false;
+
+  try {
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        isRecoveryMode = true;
+        $("auth-loading").hidden = true;
+        $("app-view").hidden = true;
+        $("auth-view").hidden = false;
+        $("auth-card").hidden = false;
+        setAuthMode("recover");
+        return;
+      }
+      setTimeout(() => {
+        applySupabaseUser(session ? session.user : null);
+      }, 0);
+    });
+
+    const { data } = await sb.auth.getSession();
+    if (!isRecoveryMode) {
+      await applySupabaseUser(data && data.session ? data.session.user : null);
+    }
+  } catch (err) {
+    $("auth-loading").hidden = true;
+    $("auth-card").hidden = false;
+    showAuthMsg("Supabase load nahi hua: " + (err.message || err), "err");
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
