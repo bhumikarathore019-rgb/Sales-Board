@@ -357,22 +357,6 @@ td input,td select{padding:5px 7px;min-height:36px;font-size:.875rem}
   cursor:pointer;
 }
 .btn-export:hover{background:var(--in)}
-.quick-links{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
-.qlink{
-  display:inline-flex;
-  align-items:center;
-  gap:3px;
-  padding:2px 8px;
-  border-radius:99px;
-  font-size:.72rem;
-  font-weight:700;
-  text-decoration:none;
-  border:1px solid var(--bd-soft);
-  background:var(--in);
-  color:var(--tx);
-}
-.qlink.wa{border-color:#86efac;background:var(--ok-bg);color:var(--up)}
-.qlink:hover{filter:brightness(.96)}
 .row .search-box{flex:1 1 220px;min-width:190px}
 .row .range-pair{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .range-pair input{min-width:140px}
@@ -567,7 +551,8 @@ dialog p.dlg-sub{margin:0 0 14px;color:var(--mut);font-size:.875rem}
     <span id="pw-toggle-warn" class="visually-hidden">Warning: this will display your password on the screen.</span>
 
     <div class="privacy-foot">
-      🔒 Har employee ko sirf apne clients &amp; follow-ups dikhte hain. Admin ko sabhi ka data dikhta hai.
+      🔒 Har employee ko sirf apne clients &amp; follow-ups dikhte hain. Admin ko sabhi ka data dikhta hai.<br>
+      🕒 Employee login: <strong>8:30 AM – 6:30 PM IST</strong> &bull; Admin: <strong>24/7</strong>
     </div>
   </section>
 </main>
@@ -620,6 +605,11 @@ dialog p.dlg-sub{margin:0 0 14px;color:var(--mut);font-size:.875rem}
     <section id="blocked-banner" class="blocked-card" role="alert" hidden>
       <h2>🚫 Account Deactivated</h2>
       <p>Aapka access Admin ne block kar diya hai. Clients aur follow-ups dekhne ke liye Admin se contact karein.</p>
+    </section>
+
+    <section id="hours-banner" class="pending-card" role="alert" hidden>
+      <h2>🕒 Login Time Closed (8:30 AM – 6:30 PM IST)</h2>
+      <p id="hours-msg">Employees sirf morning <strong>8:30 AM</strong> se evening <strong>6:30 PM (IST)</strong> tak login aur kaam kar sakte hain. Admin 24/7 login kar sakte hain.</p>
     </section>
 
     <!-- ADD LEAD TAB -->
@@ -708,7 +698,7 @@ dialog p.dlg-sub{margin:0 0 14px;color:var(--mut);font-size:.875rem}
               <tr>
                 <th>Updated</th>
                 <th class="ec">Employee</th>
-                <th>Client &amp; Quick Contact</th>
+                <th>Client</th>
                 <th>Segment</th>
                 <th>Capital</th>
                 <th>Fee</th>
@@ -966,6 +956,33 @@ const normPhone10 = (ph) => {
   const digits = String(ph || "").replace(/\D/g, "");
   return digits.length >= 10 ? digits.slice(-10) : "";
 };
+// Office login hours for Employees: 08:30 AM to 06:30 PM IST (Admin is always 24/7)
+const WORK_START_SEC = 8 * 3600 + 30 * 60;  // 08:30:00 IST
+const WORK_END_SEC = 18 * 3600 + 30 * 60;   // 18:30:00 IST
+function getIstNowLabel() {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  }).format(new Date());
+}
+function isWithinWorkHoursIST() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).formatToParts(new Date());
+  const get = (t) => +(parts.find((p) => p.type === t)?.value || 0);
+  const h = get("hour") === 24 ? 0 : get("hour");
+  const sec = h * 3600 + get("minute") * 60 + get("second");
+  return sec >= WORK_START_SEC && sec <= WORK_END_SEC;
+}
+function outsideHoursMsg() {
+  return `Employee login sirf morning 8:30 AM se evening 6:30 PM (IST) tak allowed hai (abhi ${getIstNowLabel()} IST hai). Admin 24/7 login kar sakte hain.`;
+}
 const fmtDateTime = (ms) => ms
   ? new Date(ms).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
   : "-";
@@ -1047,12 +1064,13 @@ function enterDemoSession(userRec) {
   isAdminActive = isAdminEmail;
   isAccountBlocked = !isAdminActive && !!userRec.disabled;
   isAccountPending = !isAdminActive && !isAccountBlocked && userRec.approved === false;
+  isOutsideHours = !isAdminActive && !isAccountBlocked && !isAccountPending && !isWithinWorkHoursIST();
   writeDemo(DEMO_SESSION_KEY, { uid: userRec.uid });
 
   $("auth-view").hidden = true;
   $("app-view").hidden = false;
   paintRole();
-  if (isAccountBlocked || isAccountPending) return;
+  if (isAccountBlocked || isAccountPending || isOutsideHours) return;
   tab(isAdminActive ? "dash" : "leads");
   refreshDemoState();
   setNote("Local Test Mode: data sirf is browser mein save ho raha hai (real team use ke liye Supabase connect karein).");
@@ -1134,6 +1152,7 @@ let isAdminEmail = false;
 let isAdminActive = false;
 let isAccountBlocked = false;
 let isAccountPending = false;
+let isOutsideHours = false;
 let activeTargetUser = null;
 let activeEditLead = null;
 let activeHistoryLead = null;
@@ -1281,22 +1300,28 @@ function populateEmployeeSelect() {
 
 function paintRole() {
   const demoTag = configured ? "" : " [LOCAL TEST MODE]";
-  const restricted = isAccountBlocked || isAccountPending;
+  const restricted = isAccountBlocked || isAccountPending || isOutsideHours;
   const label = isAccountBlocked
     ? "🚫 Access Deactivated — contact Admin"
     : (isAccountPending
       ? "⏳ Waiting for Admin Approval"
-      : (isAdminActive
-        ? "👑 Admin view — all employees' clients & follow-ups" + demoTag
-        : (configured && isAdminEmail && !currentUser?.emailVerified
-          ? "⚠️ Admin email unverified — verify to unlock all data"
-          : "🔒 Private view — only your clients & follow-ups" + demoTag)));
+      : (isOutsideHours
+        ? "🕒 Office Hours Closed (8:30 AM – 6:30 PM IST)"
+        : (isAdminActive
+          ? "👑 Admin view — all employees' clients & follow-ups (24/7)" + demoTag
+          : (configured && isAdminEmail && !currentUser?.emailVerified
+            ? "⚠️ Admin email unverified — verify to unlock all data"
+            : "🔒 Private view — only your clients & follow-ups" + demoTag))));
   $("role").textContent = label;
   $("who").textContent = currentProfileName || currentUser?.displayName || "User";
   $("who-email").textContent = currentUser?.email || "";
   $("verify-banner").hidden = !(configured && isAdminEmail && currentUser && !currentUser.emailVerified);
   $("blocked-banner").hidden = !isAccountBlocked;
   $("pending-banner").hidden = !isAccountPending;
+  $("hours-banner").hidden = !isOutsideHours;
+  if (isOutsideHours) {
+    $("hours-msg").textContent = outsideHoursMsg();
+  }
   $("tabs").hidden = restricted;
 
   if (restricted) {
@@ -1755,19 +1780,6 @@ function render() {
 
     const cn = mk("td");
     cn.append(mk("b", null, p.client), mk("div", "kl", p.phone || ""));
-    const ph10 = normPhone10(p.phone);
-    if (ph10) {
-      const ql = mk("div", "quick-links");
-      const callA = mk("a", "qlink", "📞 Call");
-      callA.href = "tel:+91" + ph10;
-      const waText = encodeURIComponent(`Namaste ${p.client} ji, ${p.employee || "our team"} se follow-up ke liye message kar rahe hain regarding ${p.segment || "research advisory"}. Kya abhi baat ho sakti hai?`);
-      const waA = mk("a", "qlink wa", "💬 WhatsApp");
-      waA.href = `https://wa.me/91${ph10}?text=${waText}`;
-      waA.target = "_blank";
-      waA.rel = "noopener noreferrer";
-      ql.append(callA, waA);
-      cn.append(ql);
-    }
 
     tr.append(
       mk("td", null, dt(p.updatedAt)),
@@ -1798,6 +1810,7 @@ function clearSessionData() {
   isAdminActive = false;
   isAccountBlocked = false;
   isAccountPending = false;
+  isOutsideHours = false;
   activeTargetUser = null;
   activeEditLead = null;
   activeHistoryLead = null;
@@ -1814,6 +1827,7 @@ function clearSessionData() {
   $("en").textContent = "";
   $("blocked-banner").hidden = true;
   $("pending-banner").hidden = true;
+  $("hours-banner").hidden = true;
   $("tabs").hidden = false;
   setNote("");
   setTeamNote("");
@@ -2455,7 +2469,7 @@ $("btn-export-csv-dash").addEventListener("click", () => exportLeadsCsv(lastFilt
 // Load Supabase data scoped strictly by RLS + current role
 async function loadCloudData() {
   if (!configured || !sb || !currentUser) return;
-  if (isAccountBlocked || isAccountPending) {
+  if (isAccountBlocked || isAccountPending || isOutsideHours) {
     allLoadedItems = [];
     splitLoadedItems();
     render();
@@ -2575,15 +2589,40 @@ async function applySupabaseUser(user) {
   isAdminActive = isAdminEmail && verified;
 
   await ensureUserProfile(currentUser);
+  isOutsideHours = !isAdminActive && !isAccountBlocked && !isAccountPending && !isWithinWorkHoursIST();
   $("auth-view").hidden = true;
   $("app-view").hidden = false;
   paintRole();
   render();
-  if (!isAccountBlocked && !isAccountPending) {
+  if (!isAccountBlocked && !isAccountPending && !isOutsideHours) {
     tab(isAdminActive ? "dash" : "leads");
   }
   startSubscriptions();
 }
+
+// Re-check IST office hours every 30 seconds for logged-in employees (Admin is 24/7)
+setInterval(() => {
+  if (!currentUser || isAdminActive) return;
+  const nowOutside = !isAccountBlocked && !isAccountPending && !isWithinWorkHoursIST();
+  if (nowOutside !== isOutsideHours) {
+    isOutsideHours = nowOutside;
+    if (nowOutside) {
+      allLoadedItems = [];
+      splitLoadedItems();
+      destroyCharts();
+      $("tb").textContent = "";
+      $("kpi").textContent = "";
+      paintRole();
+    } else {
+      paintRole();
+      tab("leads");
+      if (configured) loadCloudData();
+      else refreshDemoState();
+    }
+  } else if (nowOutside) {
+    $("hours-msg").textContent = outsideHoursMsg();
+  }
+}, 30000);
 
 // Auth form handlers
 $("form-signin").addEventListener("submit", async (ev) => {
@@ -2593,6 +2632,13 @@ $("form-signin").addEventListener("submit", async (ev) => {
   clearAuthMsg();
   const email = $("login-email").value.trim().toLowerCase();
   const password = $("login-password").value;
+
+  const isTargetAdmin = email === (configured ? ADMIN_EMAIL : effectiveAdminEmail).trim().toLowerCase();
+  if (!isTargetAdmin && !isWithinWorkHoursIST()) {
+    showAuthMsg(outsideHoursMsg(), "err");
+    btn.disabled = false;
+    return;
+  }
 
   if (!configured) {
     try {

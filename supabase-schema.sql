@@ -60,6 +60,16 @@ as $$
   );
 $$;
 
+-- Employee office hours check (server-side IST clock: 08:30 AM to 06:30 PM)
+create or replace function public.is_within_work_hours()
+returns boolean
+language sql
+stable
+as $$
+  select (now() at time zone 'Asia/Kolkata')::time
+    between time '08:30:00' and time '18:30:00';
+$$;
+
 create or replace function public.is_active_user()
 returns boolean
 language sql
@@ -68,12 +78,15 @@ security definer
 set search_path = ''
 as $$
   select public.is_admin()
-    or exists (
-      select 1
-      from public.profiles p
-      where p.id = auth.uid()
-        and p.disabled = false
-        and p.approved = true
+    or (
+      public.is_within_work_hours()
+      and exists (
+        select 1
+        from public.profiles p
+        where p.id = auth.uid()
+          and p.disabled = false
+          and p.approved = true
+      )
     );
 $$;
 
